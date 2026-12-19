@@ -74,7 +74,8 @@
 }
 
 .code-area textarea:focus-visible {
-  outline: none;
+  outline: 2px solid var(--slate);
+  outline-offset: -2px;
   box-shadow: inset 2px 0 var(--celadon-ink);
 }
 

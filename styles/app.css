@@ -708,9 +708,11 @@ details[open] > summary::before {
 .steps {
   color: var(--ink-3);
   font-size: var(--t-sm);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  scrollbar-width: thin;
 }
 
 .splitter:hover {
@@ -4071,6 +4073,9 @@ dialog.colwork.sheet {
   }
 }
 
-@font-face{font-family:Inter;src:url('../public/fonts/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
-:root{--font-ui:Inter,'Atkinson Hyperlegible Next',sans-serif;--r-2:8px}
-@media screen and (forced-colors:none){.btn-primary{background:var(--run-bg);border-color:var(--run-edge);color:var(--run-fg)}.btn-primary:hover,.btn-primary:active{background:var(--run-hover)}}
+@font-face {
+  font-family: Inter;
+  src: url('../public/fonts/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
