@@ -1509,6 +1509,15 @@ dialog h2 {
   [role="treeitem"][aria-selected="true"] > .tree-item {
     outline: 2px solid Highlight;
   }
+  .tab-main[aria-selected="true"],
+  .dock-tab[aria-selected="true"] {
+    border-bottom-color: Highlight;
+  }
+  .tab-main:focus-visible,
+  .tab-close:focus-visible,
+  .dock-tab:focus-visible {
+    outline-color: Highlight;
+  }
   .statusbar {
     background: Canvas;
     color: CanvasText;
@@ -2770,6 +2779,8 @@ dialog.graph {
   align-items: stretch;
   min-height: var(--h-ctl-sm);
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--s-2);
   scrollbar-width: thin;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
@@ -2781,6 +2792,8 @@ dialog.graph {
   align-items: center;
   max-width: 14rem;
   border-right: 1px solid var(--line);
+  user-select: none;
+  transition: background-color var(--dur-1) var(--ease);
 }
 
 .tab-main {
@@ -2797,6 +2810,38 @@ dialog.graph {
   font-size: var(--t-sm);
   line-height: var(--t-sm-lh);
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.tab-main:focus-visible,
+.tab-close:focus-visible,
+.dock-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .tab-main[aria-selected="false"]:hover,
+  .dock-tab[aria-selected="false"]:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
+  .tab-close:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+}
+
+.tab-main[aria-selected="false"]:active,
+.dock-tab[aria-selected="false"]:active,
+.tab-close:active {
+  background: var(--press);
+  color: var(--ink);
+}
+
+.tab:has(.tab-main[aria-selected="true"]),
+.dock-tab[aria-selected="true"] {
+  background: var(--raised);
 }
 
 .tab-main[aria-selected="true"] {
@@ -2819,19 +2864,19 @@ dialog.graph {
 }
 
 .tab-close {
+  display: inline-grid;
+  place-items: center;
   flex: none;
   min-width: var(--h-ctl-sm);
   min-height: var(--h-ctl-sm);
+  padding: 0;
   border: 0;
   border-radius: var(--r-2);
   background: transparent;
   color: var(--ink-3);
+  line-height: 1;
   cursor: pointer;
-}
-
-.tab-close:hover {
-  background: var(--hover);
-  color: var(--ink);
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
 }
 
 .tab-bead {
@@ -3172,11 +3217,14 @@ dialog.graph {
   gap: var(--s-1);
   padding: var(--s-1) var(--s-2) 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--s-2);
   scrollbar-width: thin;
   border-bottom: 1px solid var(--line);
 }
 
 .dock-tab {
+  border-radius: var(--r-2) var(--r-2) 0 0;
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
@@ -3190,6 +3238,8 @@ dialog.graph {
   font-size: var(--t-sm);
   line-height: var(--t-sm-lh);
   cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
 }
 
 .dock-tab[aria-selected="true"] {
@@ -3197,7 +3247,12 @@ dialog.graph {
   border-bottom-color: var(--slate);
 }
 
+.dock-tab[aria-selected="true"] .dock-count {
+  color: var(--ink);
+}
+
 .dock-count {
+  font-variant-numeric: tabular-nums;
   min-width: var(--s-4);
   padding: 0 var(--s-1);
   border-radius: var(--r-pill);
@@ -3206,6 +3261,7 @@ dialog.graph {
   font-size: var(--t-2xs);
   line-height: var(--t-sm-lh);
   text-align: center;
+  transition: color var(--dur-1) var(--ease);
 }
 
 .dock-body {

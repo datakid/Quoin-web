@@ -1,6 +1,15 @@
 import { h } from '../dom.js';
 import { S } from '../strings.js';
 
+export function revealTab(tab) {
+  const strip = tab?.parentElement;
+  if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+  const bounds = strip.getBoundingClientRect();
+  const { left, right } = tab.getBoundingClientRect();
+  if (left < bounds.left) strip.scrollLeft += left - bounds.left;
+  else if (right > bounds.right) strip.scrollLeft += right - bounds.right;
+}
+
 export class TabStrip {
   constructor(label, actions) {
     this.actions = actions;
@@ -69,6 +78,7 @@ export class TabStrip {
       const state = [tab.preview ? S.tabs.previewState : '', info.edited ? S.tabs.editedState : ''].filter(Boolean).join(', ');
       if (p.state.textContent !== state) p.state.textContent = state;
       p.close.hidden = !!onlyTab;
+      p.close.tabIndex = active && !onlyTab ? 0 : -1;
       const ref = prev ? prev.nextSibling : this.el.firstChild;
       if (el !== ref) this.el.insertBefore(el, ref);
       prev = el;
@@ -77,6 +87,11 @@ export class TabStrip {
       if (keep.has(k)) continue;
       el.remove();
       this.nodes.delete(k);
+    }
+    const active = this.nodes.get(activeKey);
+    if (active !== this.activeTab) {
+      this.activeTab = active;
+      revealTab(active);
     }
   }
 
@@ -95,6 +110,7 @@ export class TabStrip {
       if (next) {
         for (const m of all) m.tabIndex = m === next ? 0 : -1;
         next.focus();
+        revealTab(next.parentElement);
       }
     };
     if (ev.key === 'ArrowRight') go(at + 1);

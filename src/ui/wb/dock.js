@@ -1,5 +1,6 @@
 import { h } from '../dom.js';
 import { S } from '../strings.js';
+import { revealTab } from './tabs.js';
 
 export const DOCK_TABS = ['result', 'pinned', 'compare', 'find', 'problems', 'references', 'queue', 'graph', 'changes'];
 
@@ -47,7 +48,9 @@ export class Dock {
       this.panels.get(k).hidden = !on;
     }
     if (this.onShow) this.onShow(id);
-    if (focus) this.buttons.get(id).focus();
+    const button = this.buttons.get(id);
+    if (focus) button.focus();
+    revealTab(button);
     return true;
   }
 
