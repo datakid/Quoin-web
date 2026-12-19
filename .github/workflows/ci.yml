@@ -1,9 +1,9 @@
 name: ci
 on:
   push:
-    branches: [fable, 'fable-*']
+    branches: [main, fable, 'fable-*']
   pull_request:
-    branches: [fable, 'fable-*']
+    branches: [main, fable, 'fable-*']
   workflow_dispatch:
 permissions:
   contents: write
