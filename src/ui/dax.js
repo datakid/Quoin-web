@@ -1,0 +1,47 @@
+import { h, clear } from './dom.js';
+import { openDialog } from './dialogs.js';
+import { S } from './strings.js';
+
+export function daxDialog(filename, { items, notice }) {
+  const labels = S.dax;
+  const search = h('input', { type: 'search', placeholder: labels.search, 'aria-label': labels.search });
+  const list = h('div', { class: 'dax-list' });
+  const title = h('strong', { 'aria-live': 'polite' });
+  const code = h('pre', { tabindex: '0', 'aria-labelledby': 'dax-title' });
+  const pane = h('div', { class: 'dax-pane' }, title, code);
+  const dialog = h('dialog', { class: 'dax-dialog', 'aria-labelledby': 'dax-title' },
+    h('h2', { id: 'dax-title' }, labels.title, ' · ', filename),
+    h('p', { class: 'item-meta' }, notice ? labels[notice] : items.length ? labels.readOnly : labels.none));
+  function render() {
+    clear(list);
+    const term = search.value.toLowerCase().trim();
+    let active;
+    for (const item of items) {
+      const name = item.table ? `${item.table} · ${item.name}` : item.name;
+      if (term && !name.toLowerCase().includes(term) && !item.expression.toLowerCase().includes(term)) continue;
+      const button = h('button', { type: 'button', 'aria-pressed': 'false' },
+        h('span', { class: 'item-meta' }, labels[item.kind]), h('span', {}, name));
+      button.onclick = () => {
+        if (active) active.setAttribute('aria-pressed', 'false');
+        active = button;
+        button.setAttribute('aria-pressed', 'true');
+        title.textContent = name;
+        code.textContent = item.expression;
+        code.scrollTop = 0;
+      };
+      list.append(button);
+      if (!active) button.click();
+    }
+    if (!active) {
+      title.textContent = labels.missing;
+      clear(code);
+    }
+  }
+  if (items.length) {
+    search.oninput = render;
+    dialog.append(search, h('div', { class: 'dax-panels' }, list, pane));
+    render();
+  }
+  dialog.append(h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: () => dialog.close() }, S.close)));
+  openDialog(dialog);
+}

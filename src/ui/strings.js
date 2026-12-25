@@ -7,6 +7,15 @@ const STATUS_ERRORS = {
 };
 
 export const S = {
+  dax: {
+    title: 'DAX', search: 'Find a name or expression', readOnly: 'Read only',
+    measure: 'Measure', column: 'Calculated column', table: 'Calculated table', item: 'Calculation item', query: 'Query',
+    none: 'No DAX expressions found.', missing: 'No matching expressions.',
+    partial: 'The embedded model could not be fully read. Some DAX expressions may be missing.',
+    binary: 'This report stores its model in binary form. Save it as a Power BI template (.pbit) and open the template here.',
+    invalid: 'Cannot read this model. Choose a Power BI template (.pbit) or a model.bim file.',
+    count: n => `DAX (${n})`
+  },
   appName: 'quoin',
   stepNames: {
     filter: 'Filtered Rows',
@@ -25,7 +34,7 @@ export const S = {
   start: {
     lead: 'Explore, edit and run Power Queries. Manage VBA modules.',
     drop: 'Drop Excel files here',
-    formats: '.xlsx \u00b7 .xlsm \u00b7 .xltx \u00b7 .xltm',
+    formats: '.xlsx \u00b7 .xlsm \u00b7 .xltx \u00b7 .xltm \u00b7 .pbit \u00b7 .bim',
     choose: 'Choose files',
     folder: 'Open a folder',
     folderNote: 'Work across many workbooks',

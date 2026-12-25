@@ -11,6 +11,8 @@ Quoin opens an Excel `.xlsx` or `.xlsm` file in your browser and shows its Power
 ## What it does
 
 **Read**
+- Choose or drop one workbook to inspect DAX in supported Power Pivot XML models and DAX connection commands. Use the DAX button next to the file name; the reader opens automatically for DAX-only workbooks. It is read-only, searches names and expressions, and never executes or saves DAX.
+- The same picker opens a Power BI template (`.pbit`, DataModelSchema) or `model.bim` in the reader without replacing any open workbook. Binary-only `.pbix` models and XPress9-compressed Power Pivot models are not decoded. For Power BI, export a template first. This feature does not change multi-file sets, storage, or workbook edits.
 - Lists every Power Query query in the workbook. Functions carry an ƒ badge, and each query shows where it loads: a table, the data model, or connection only.
 - Lists every VBA module (standard modules, classes, and the workbook and sheet modules), with an outline of its procedures and types. A macro's `.Connections("Query - ...").Refresh` references are listed with what they resolve to, and *Run these queries* runs the resolvable ones in order; the rest is never executed.
 - Shows file details: format, size, number of queries, modules, sheets and tables.

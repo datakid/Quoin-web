@@ -1207,6 +1207,73 @@ dialog {
   border: 1px solid var(--line);
 }
 
+dialog.dax-dialog {
+  max-width: min(960px, 96vw);
+  overflow-wrap: anywhere;
+}
+
+.dax-dialog input {
+  width: 100%;
+  margin-block: var(--s-3);
+}
+
+.dax-panels {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  height: 55vh;
+  grid-template-rows: minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+}
+
+.dax-list, .dax-pane, .dax-pane pre {
+  overflow: auto;
+}
+
+.dax-list {
+  border-inline-end: 1px solid var(--line);
+}
+
+.dax-list button {
+  display: grid;
+  width: 100%;
+  text-align: start;
+  padding: var(--s-3);
+  color: var(--ink);
+  background: var(--raised);
+  border: 0;
+  cursor: pointer;
+}
+
+.dax-list button:hover, .dax-list button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: inset 3px 0 var(--ink);
+}
+
+.dax-pane {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-4);
+}
+
+.dax-pane pre {
+  font-family: var(--font-code);
+  white-space: pre-wrap;
+  line-height: 1.55;
+  user-select: text;
+}
+
+@media (max-width: 600px) {
+  .dax-panels {
+    grid-template-columns: 100%;
+    grid-template-rows: 36% 64%;
+  }
+  .dax-list {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
 dialog::backdrop {
   background: var(--scrim);
   opacity: var(--scrim-opacity);

@@ -10,6 +10,7 @@ import { openPalette } from '../ui/wb/palette.js';
 import { outlineModule } from '../core/vba/outline.js';
 import { stepsOf } from '../core/wb/steps.js';
 import { summariesFor } from './change-summary.js';
+import { daxDialog } from '../ui/dax.js';
 import { settingsDialog, shortcutsDialog, detailsDialog, changesDialog, confirmDialog, menu, popover } from '../ui/dialogs.js';
 import { Session } from './session.js';
 import { PRESET_ORDER } from '../core/wb/layout-presets.js';
@@ -219,6 +220,7 @@ export class App {
     this.fileTail = h('span', { class: 'fn-tail' });
     this.backBtn = h('button', { class: 'btn btn-quiet back-button', type: 'button', onclick: () => this.backToSet() }, S.setBack);
     this.fileName = h('button', { class: 'file-name', type: 'button', hidden: true, onclick: () => this.showDetails() }, this.fileHead, this.fileTail);
+    this.daxButton = h('button', { class: 'btn btn-quiet', type: 'button', hidden: true, 'aria-haspopup': 'dialog' }, S.dax.title);
     this.fileMeta = h('span', { class: 'file-meta item-meta', hidden: true });
     this.paletteBtn = h('button', { class: 'palette-trigger', type: 'button', hidden: true, 'aria-keyshortcuts': 'Control+K Meta+K', onclick: () => this.openPalette() }, glyph('search'), h('span', { class: 'palette-placeholder' }, S.palette.trigger), h('span', { class: 'kbd', 'aria-hidden': 'true' }, S.palette.kbd));
     this.printBtn = h('button', { class: 'btn btn-quiet print-button', type: 'button', hidden: true, 'aria-label': S.print, 'data-tip': S.print, onclick: () => this.openPrint() }, glyph('print'));
@@ -229,8 +231,8 @@ export class App {
     this.moreBtn = h('button', { class: 'btn btn-quiet more-button', type: 'button', hidden: true, 'aria-label': S.more, 'data-tip': S.more, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openMore() }, '\u22ef');
     this.topbar = h('header', { class: 'topbar' },
       h('h1', { class: 'brand' }, markImg('brand-mark', 28), h('span', { class: 'wordmark' }, S.appName)),
-      this.fileName, this.fileMeta, h('span', { class: 'spacer' }), this.paletteBtn, this.changesBtn, this.changesSplit, this.printBtn, this.runSlot, this.settingsBtn, this.moreBtn);
-    this.input = h('input', { type: 'file', class: 'sr-only', multiple: true, accept: '.xlsx,.xlsm,.xltx,.xltm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', tabindex: '-1', 'aria-label': S.chooseFile });
+      this.fileName, this.fileMeta, this.daxButton, h('span', { class: 'spacer' }), this.paletteBtn, this.changesBtn, this.changesSplit, this.printBtn, this.runSlot, this.settingsBtn, this.moreBtn);
+    this.input = h('input', { type: 'file', class: 'sr-only', multiple: true, accept: '.xlsx,.xlsm,.xltx,.xltm,.pbit,.bim,.pbix,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', tabindex: '-1', 'aria-label': S.chooseFile });
     this.input.addEventListener('change', () => {
       const files = [...(this.input.files || [])];
       this.input.value = '';
@@ -258,6 +260,8 @@ export class App {
   showSet() {
     clear(this.mainEl);
     this.ws = null;
+    this.daxButton.hidden = true;
+    this.daxButton.onclick = null;
     this.zone = null;
     this.fileName.hidden = true;
     this.problemsBtn.hidden = true;
@@ -306,6 +310,8 @@ export class App {
     this.unmountShell();
     clear(this.mainEl);
     this.ws = null;
+    this.daxButton.hidden = true;
+    this.daxButton.onclick = null;
     this.fileName.hidden = true;
     this.fileMeta.hidden = true;
     this.problemsBtn.hidden = true;
@@ -504,6 +510,8 @@ export class App {
       this.ws.root.remove();
     }
     this.ws = null;
+    this.daxButton.hidden = true;
+    this.daxButton.onclick = null;
     this.session = new Session();
     this.status.set({ run: null, compare: null, note: '', edits: 0, counts: '', alertText: '' });
     this.backBtn.remove();
@@ -838,6 +846,15 @@ export class App {
   }
 
   async openFile(file, handlePromise, setId = null) {
+    if (/\.(pbit|bim|pbix)$/i.test(file.name)) {
+      try {
+        const { powerBi } = await import('../core/dax.js');
+        daxDialog(file.name, await powerBi(file));
+      } catch {
+        this.refuse(S.dax.invalid);
+      }
+      return;
+    }
     if (!OPENABLE_NAME.test(file.name)) {
       this.refuse(S.dropType);
       return;
@@ -909,6 +926,17 @@ export class App {
     this.ws.focusRail();
     this.announceWarnings();
     document.title = S.titleWithApp(file.name);
+    this.daxButton.hidden = true;
+    this.daxButton.onclick = null;
+    if (next.wb.hasDataModel || next.wb.connections.doc) {
+      const { workbookDax } = await import('../core/dax.js');
+      const result = await workbookDax(next.wb);
+      if (this.session !== next || !this.ws || (!result.items.length && !result.notice)) return;
+      this.daxButton.textContent = result.items.length ? S.dax.count(result.items.length) : S.dax.title;
+      this.daxButton.onclick = () => daxDialog(file.name, result);
+      this.daxButton.hidden = false;
+      if (result.items.length && !next.queries.length && !next.modules.length && !document.querySelector('dialog[open]')) this.daxButton.click();
+    }
   }
 
   announceWarnings() {

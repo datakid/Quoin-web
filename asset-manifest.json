@@ -1,5 +1,5 @@
 {
-  "version": "81e855335127ca05",
+  "version": "56d6639870062684",
   "files": [
     "./",
     "index.html",
@@ -72,6 +72,7 @@
     "src/core/compare/cache-compare.js",
     "src/core/cp437.js",
     "src/core/crc32.js",
+    "src/core/dax.js",
     "src/core/diff.js",
     "src/core/errors.js",
     "src/core/export/cells.js",
@@ -105,6 +106,7 @@
     "src/core/m/values.js",
     "src/core/numfmt.js",
     "src/core/opc.js",
+    "src/core/powerpivot.js",
     "src/core/pq/connections.js",
     "src/core/pq/datamashup.js",
     "src/core/pq/members.js",
@@ -169,6 +171,7 @@
     "src/core/zip-read.js",
     "src/core/zip-write.js",
     "src/ui/choice.js",
+    "src/ui/dax.js",
     "src/ui/dialogs.js",
     "src/ui/dom.js",
     "src/ui/editor.js",
