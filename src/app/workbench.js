@@ -190,11 +190,11 @@ export class Workbench {
       max: 480,
       grow: -1
     });
-    this.navRail = paneRail('\u203a', S.panes.expandNavigator, () => this.toggleNavigator());
+    this.navRail = paneRail('\u203a', S.panes.expandNavigator, () => this.toggleNavigator(), S.items);
     this.rail.append(this.navRail.el);
-    this.inspRail = paneRail('\u2039', S.panes.expandInspector, () => this.toggleInspector());
+    this.inspRail = paneRail('\u2039', S.panes.expandInspector, () => this.toggleInspector(), S.stepsPanel.toggle);
     this.inspector.append(this.inspRail.el);
-    this.dockRail = paneRail('\u2303', S.panes.expandDock, () => this.toggleDock());
+    this.dockRail = paneRail('\u2303', S.panes.expandDock, () => this.toggleDock(), S.dock.tabs.result);
     this.main.append(this.dockRail.el);
   }
 

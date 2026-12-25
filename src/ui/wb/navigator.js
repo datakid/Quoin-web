@@ -268,6 +268,7 @@ export class Navigator {
       btn.hidden = !PRIMARY.includes(c) && !on;
       const text = String(counts[c]);
       if (count.textContent !== text) count.textContent = text;
+      btn.dataset.empty = String(counts[c] === 0);
     }
     if (this.groupSelect.el.value !== this.group) this.groupSelect.el.value = this.group;
     if (this.sortSelect.el.value !== this.sort) this.sortSelect.el.value = this.sort;

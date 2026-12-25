@@ -1,7 +1,7 @@
 import { h } from '../dom.js';
 
-export function paneRail(glyph, label, onExpand) {
-  const btn = h('button', { class: 'pane-expand', type: 'button', 'aria-label': label, 'data-tip': label }, glyph);
+export function paneRail(glyph, label, onExpand, name) {
+  const btn = h('button', { class: 'pane-expand', type: 'button', 'aria-label': label, 'data-tip': label }, h('span', { 'aria-hidden': 'true' }, glyph), h('span', { class: 'pane-name', 'aria-hidden': 'true' }, name));
   btn.addEventListener('click', onExpand);
   return { el: h('div', { class: 'pane-rail' }, btn), btn };
 }

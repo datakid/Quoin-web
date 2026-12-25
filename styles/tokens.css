@@ -44,9 +44,11 @@
 }
 
 :root {
+  --seam: 1px;
+  --paper: #FFFFFF;
   --ground: #E9ECEA;
   --surface: #F3F5F3;
-  --raised: #FBFCFB;
+  --raised: #FFFFFF;
   --sunk: #E1E5E2;
   --hover: #EBEEEC;
   --press: #E3E7E4;
@@ -56,12 +58,12 @@
   --ink: #1A201E;
   --ink-2: #3E4743;
   --ink-3: #5A6460;
-  --celadon: #A9CFC0;
-  --celadon-hover: #98C4B3;
-  --on-celadon: #14231E;
-  --celadon-edge: #5C9180;
-  --celadon-ink: #2F6B59;
-  --celadon-soft: #DCEDE6;
+  --celadon: #24604E;
+  --celadon-hover: #1B4B3D;
+  --on-celadon: #FFFFFF;
+  --celadon-edge: #1B4B3D;
+  --celadon-ink: #2A6451;
+  --celadon-soft: #D5E7DF;
   --celadon-mark: #4F8C79;
   --slate: #4A6491;
   --slate-ink: #3F5682;
@@ -76,7 +78,7 @@
   --thistle: #8C7289;
   --thistle-ink: #6B5168;
   --thistle-soft: #EDE5EC;
-  --readout: #1E2422;
+  --readout: #1A201E;
   --on-readout: #DDE3E0;
   --on-readout-2: #A3ADA8;
   --syn-kw: #3F5682;
@@ -105,16 +107,16 @@
   --s-6: 32px;
   --s-7: 48px;
   --s-8: 64px;
-  --r-1: 6px;
-  --r-2: 10px;
-  --r-3: 14px;
-  --r-4: 20px;
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 8px;
+  --r-4: 10px;
   --r-pill: 999px;
 
   --h-bar: 52px;
   --h-bar-sm: 48px;
-  --w-collapsed: 32px;
-  --h-pane-head: 36px;
+  --w-collapsed: 36px;
+  --h-pane-head: 40px;
   --h-ctl: 32px;
   --h-ctl-sm: 28px;
   --h-row: 32px;
@@ -138,6 +140,8 @@
   --t-lg-lh: 1.35rem;
   --t-xl: 1.3125rem;
   --t-xl-lh: 1.64rem;
+  --t-hero: 2.625rem;
+  --t-hero-lh: 2.75rem;
   --t-code: 0.8125rem;
   --t-code-lh: 1.375rem;
 
@@ -145,15 +149,16 @@
   --dur-1: 90ms;
   --dur-2: 140ms;
   --dur-3: 220ms;
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 22px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 12px;
   --dur-fast: 120ms;
   --dur-panel: 180ms;
 }
 
 :root[data-theme="dark"] {
+  --paper: #141917;
   --ground: #121615;
   --surface: #181D1B;
   --raised: #1F2522;
@@ -209,6 +214,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --paper: #141917;
     --ground: #121615;
     --surface: #181D1B;
     --raised: #1F2522;
@@ -339,5 +345,3 @@
   }
 }
 
-:root{--run-bg:#077951;--run-edge:#086e49;--run-fg:#ffffff;--run-hover:#055e40}
-:root[data-theme=light]{--ground:#eff4f1;--surface:#f8faf9;--raised:#fff;--hover:#e6f3ec;--ink:#17251f;--line:#d6e2db;--celadon-soft:#dbf4e8;--celadon-ink:#076749;--celadon-mark:#079969}
