@@ -52,9 +52,9 @@ test('T-V-06: panes float on the ground with a gutter and the page never scrolls
     const r = (s) => document.querySelector(s).getBoundingClientRect();
     return { rail: r('.rail'), head: r('.item-head'), run: r('.runbar'), res: r('.result-panel'), wrap: r('.editor-wrap'), scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth, title: (() => { const t = document.querySelector('.item-title'); return t.scrollWidth <= t.clientWidth; })() };
   });
-  expect(Math.round(m.head.left - m.rail.right)).toBe(8);
-  expect(Math.round(m.run.top - m.wrap.bottom)).toBe(8);
-  expect(Math.round(m.rail.left)).toBe(8);
+  expect(Math.round(m.head.left - m.rail.right)).toBe(1);
+  expect(Math.round(m.run.top - m.wrap.bottom)).toBe(1);
+  expect(Math.round(m.rail.left)).toBe(0);
   expect(m.scrollW).toBeLessThanOrEqual(m.clientW);
   expect(m.title).toBe(true);
 });

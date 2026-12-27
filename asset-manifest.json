@@ -1,5 +1,5 @@
 {
-  "version": "56d6639870062684",
+  "version": "c2d2ffe9d1c8fe80",
   "files": [
     "./",
     "index.html",
@@ -212,6 +212,7 @@
     "styles/grid.css",
     "styles/print.css",
     "styles/set.css",
-    "styles/tokens.css"
+    "styles/tokens.css",
+    "styles/workbench.css"
   ]
 }

@@ -124,7 +124,6 @@
 }
 
 .statusbar {
-  min-height: var(--h-ctl-sm);
   margin: 0;
   border-radius: 0;
 }
