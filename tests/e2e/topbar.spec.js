@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openApp } from './helpers.js';
+import { openApp, loadFile, item, runButton, fx } from './helpers.js';
 
 for (const width of [700, 768, 900, 1024, 1100]) {
   test(`the top bar fits at ${width} px`, async ({ page }) => {
@@ -19,3 +19,16 @@ for (const width of [700, 768, 900, 1024, 1100]) {
     expect(report.name).toBeGreaterThan(60);
   });
 }
+
+test('starting a run does not move the top bar', async ({ page }) => {
+  await openApp(page);
+  await loadFile(page, fx('long-run.xlsx'));
+  await item(page, 'Slow').click();
+  const changes = page.locator('.topbar .changes-split');
+  const before = await changes.boundingBox();
+  await runButton(page).click();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible();
+  expect(await changes.boundingBox()).toEqual(before);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(runButton(page)).toBeVisible();
+});

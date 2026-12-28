@@ -1891,7 +1891,8 @@ export class Workbench {
     this.columnSnap = null;
     this.runbar.hidden = !isQuery;
     this.syncDock();
-    this.segmented.hidden = !isQuery;
+    this.resultBtn.hidden = !isQuery;
+    if (!isQuery && this.main.dataset.pane === 'result') this.setPane('code');
     this.title.textContent = item.name;
     this.loadInto(grp, item);
     this.refreshSteps();
@@ -2301,8 +2302,10 @@ export class Workbench {
   setRunning(on) {
     const active = document.activeElement;
     this.progress.hidden = !on;
-    this.runBtn.hidden = on;
-    this.runSplitBtn.hidden = on;
+    for (const button of [this.runBtn, this.runSplitBtn]) {
+      if (this.runSlot) button.classList.toggle('is-away', on);
+      else button.hidden = on;
+    }
     this.cancelBtn.hidden = !on;
     if (on && active === this.runBtn) this.cancelBtn.focus();
     else if (!on && active === this.cancelBtn) this.runBtn.focus();

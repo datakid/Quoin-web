@@ -571,6 +571,10 @@
   content: none;
 }
 
+.topbar .is-away {
+  visibility: hidden;
+}
+
 @media (forced-colors: active) {
   .step-row.is-current,
   .outline-row.is-current {
