@@ -9,10 +9,12 @@ Today `src/core/dax.js` reads expressions and `src/ui/dax.js` shows them in a di
 | Source | Can it be written | How |
 | --- | --- | --- |
 | `model.bim` | Yes | Change only the edited `expression` in the JSON and keep its string or array form |
-| `.pbit` | Yes | Same edit in `DataModelSchema`, keep the original encoding, rewrite that one zip part |
+| `.pbit` | Yes | Same edit in `DataModelSchema`, keep the original encoding, rewrite that part, and remove `SecurityBindings` with its `[Content_Types].xml` entry, or Power BI Desktop may reject the file |
 | DAX connection commands in `.xlsx` | Yes | Change the `command` attribute in `xl/connections.xml` through the existing save path |
 | Power Pivot `item.data` | No | Binary model, stays read-only and says so |
 | `.pbix` | No | Binary model, stays unsupported and says to export a template |
+
+Build in this order: `model.bim`, then connection commands, then `.pbit`. Update the read-only wording in the README and in `src/ui/strings.js` as each source becomes editable.
 
 - Give each item from `collect()` a source path, so an edit knows where it goes.
 - Move DAX out of the dialog into the navigator and editor tabs, next to queries and macros.
@@ -42,3 +44,11 @@ Today `src/core/dax.js` reads expressions and `src/ui/dax.js` shows them in a di
 ## 5. Recipes
 
 - Build a recipe with a form instead of writing JSON, then save it as the same file format.
+
+## 6. Repo upkeep
+
+- Review the screenshots in `tests/__visual__`. CI regenerated them after the workbench redesign and only a sample was checked by eye.
+- Rename `T-V-06`. Its title still says the panes float with a gutter, but it now checks a 1 px seam. Update the name in `docs/merge` in the same commit.
+- Move the CI actions to releases that run on Node 24. The current ones target Node 20, which GitHub has deprecated.
+- Let the `baselines` job in `.github/workflows/ci.yml` run from a manual dispatch. It now runs only for a `[update-baselines]` commit on `fable`.
+- Fold `styles/workbench.css` into the stylesheets it overrides, so each rule lives in one place.
