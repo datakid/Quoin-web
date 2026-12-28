@@ -1,39 +1,40 @@
 import { readZip } from './zip-read.js';
 import { powerPivot } from './powerpivot.js';
+import { decodeSchema } from './dax-write.js';
 
 const schemaLimit = 32 * 1024 * 1024;
 
 function collect() {
   const items = [];
   const ids = new Set();
-  function add(kind, table, name, value) {
+  function add(kind, table, name, value, path) {
     if (Array.isArray(value) && value.every(line => typeof line === 'string')) value = value.join('\n');
     if (typeof value !== 'string' || !value.trim() || typeof name !== 'string' || !name || typeof table !== 'string') return;
     const id = JSON.stringify([kind, table, name]);
     if (ids.has(id)) return;
     if (items.length >= 20000) throw new RangeError('DAX item limit');
     ids.add(id);
-    items.push({ kind, table, name, expression: value.trim() });
+    items.push({ kind, table, name, expression: value.trim(), ...(path && { path }) });
   }
   return { items, add };
 }
 
 export function readSchema(bytes) {
   if (bytes.length > schemaLimit) throw new RangeError('Schema size');
-  const encoding = bytes[0] === 255 || bytes[1] === 0 ? 'utf-16le' : bytes[0] === 254 || bytes[0] === 0 ? 'utf-16be' : 'utf-8';
-  const json = JSON.parse(new TextDecoder(encoding, { fatal: true }).decode(bytes).replace(/\0+$/, ''));
+  const json = JSON.parse(decodeSchema(bytes).text);
   const model = json.model ?? json;
   if (!Array.isArray(model.tables)) throw new Error('Missing model tables');
   const { add, items } = collect();
-  for (const table of model.tables) {
-    for (const measure of table.measures || []) add('measure', table.name, measure.name, measure.expression);
-    for (const column of table.columns || []) {
-      if (column.type === 'calculated' || !column.type) add('column', table.name, column.name, column.expression);
+  for (const [t, table] of model.tables.entries()) {
+    const at = (...rest) => ['tables', t, ...rest, 'expression'];
+    for (const [i, measure] of (table.measures || []).entries()) add('measure', table.name, measure.name, measure.expression, at('measures', i));
+    for (const [i, column] of (table.columns || []).entries()) {
+      if (column.type === 'calculated' || !column.type) add('column', table.name, column.name, column.expression, at('columns', i));
     }
-    for (const partition of table.partitions || []) {
-      if (partition.source?.type === 'calculated') add('table', table.name, partition.name || table.name, partition.source.expression);
+    for (const [i, partition] of (table.partitions || []).entries()) {
+      if (partition.source?.type === 'calculated') add('table', table.name, partition.name || table.name, partition.source.expression, at('partitions', i, 'source'));
     }
-    for (const item of table.calculationGroup?.calculationItems || []) add('item', table.name, item.name, item.expression);
+    for (const [i, item] of (table.calculationGroup?.calculationItems || []).entries()) add('item', table.name, item.name, item.expression, at('calculationGroup', 'calculationItems', i));
   }
   return items;
 }
@@ -42,7 +43,7 @@ export async function powerBi(file) {
   const bim = /\.bim$/i.test(file.name);
   if (file.size > (bim ? schemaLimit : 200000000)) throw new RangeError('File size');
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bim) return { items: readSchema(bytes) };
+  if (bim) return { items: readSchema(bytes), source: bytes };
   const zip = readZip(bytes);
   const schema = zip.get('DataModelSchema');
   if (!schema && zip.has('DataModel')) return { items: [], notice: 'binary' };

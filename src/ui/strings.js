@@ -9,6 +9,11 @@ const STATUS_ERRORS = {
 export const S = {
   dax: {
     title: 'DAX', search: 'Find a name or expression', readOnly: 'Read only',
+    editable: 'Editable. Saving downloads a copy. Expressions are not checked or run.',
+    save: 'Save model', revert: 'Revert', saved: 'Saved a copy.', empty: 'An expression cannot be empty.',
+    saveFailed: 'Could not write this model.',
+    discardTitle: 'Discard DAX edits?', discard: 'Discard',
+    discardBody: n => `${n} edited ${n === 1 ? 'expression has' : 'expressions have'} not been saved.`,
     measure: 'Measure', column: 'Calculated column', table: 'Calculated table', item: 'Calculation item', query: 'Query',
     none: 'No DAX expressions found.', missing: 'No matching expressions.',
     partial: 'The embedded model could not be fully read. Some DAX expressions may be missing.',

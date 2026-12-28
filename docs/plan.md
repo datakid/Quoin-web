@@ -4,7 +4,7 @@ Ordered by value against risk. Each item can ship on its own.
 
 ## 1. Editable DAX where the format allows it
 
-Today `src/core/dax.js` reads expressions and `src/ui/dax.js` shows them in a dialog. Nothing is written back.
+`model.bim` expressions can be edited and saved from the DAX dialog. Every other source is read-only. The other writable sources below are still to do.
 
 | Source | Can it be written | How |
 | --- | --- | --- |
@@ -14,9 +14,8 @@ Today `src/core/dax.js` reads expressions and `src/ui/dax.js` shows them in a di
 | Power Pivot `item.data` | No | Binary model, stays read-only and says so |
 | `.pbix` | No | Binary model, stays unsupported and says to export a template |
 
-Build in this order: `model.bim`, then connection commands, then `.pbit`. Update the read-only wording in the README and in `src/ui/strings.js` as each source becomes editable.
+Next: connection commands, then `.pbit`. Update the read-only wording in the README and in `src/ui/strings.js` as each source becomes editable.
 
-- Give each item from `collect()` a source path, so an edit knows where it goes.
 - Move DAX out of the dialog into the navigator and editor tabs, next to queries and macros.
 - Add DAX highlighting and completion for tables, columns and measures.
 - Reuse Changes, Revert and the unsaved edits warning.

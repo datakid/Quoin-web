@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readSchema, workbookDax } from '../../src/core/dax.js';
+import { writeSchema } from '../../src/core/dax-write.js';
 import { unpackChunks } from '../../src/core/powerpivot.js';
 import { parseXml } from '../../src/core/xml.js';
 
@@ -40,4 +41,24 @@ test('Excel model directory resolves measure scripts and preserves quoted semico
   const pkg = { bytes: async () => Buffer.concat([page, script, log, directory]) };
   const result = await workbookDax({ connections: {}, hasDataModel: true, pkg });
   assert.deepEqual(result.items.map(x => [x.table, x.name, x.expression]), [["Bob's Store", 'Tag', '"a;b"'], ['T', 'Net', 'SUM(T[Value])']]);
+});
+
+test('Saving a model changes only the edited expression', () => {
+  const source = '\ufeff{\r\n  "model": {\r\n    "tables": [{\r\n      "name": "A",\r\n      "measures": [\r\n        { "name": "One", "expression": [\r\n          "",\r\n          "VAR n = 1",\r\n          "RETURN n"\r\n        ] },\r\n        { "name": "Two", "expression": "2 + \\u0031", "other": 1.50 }\r\n      ]\r\n    }]\r\n  }\r\n}\r\n';
+  const bytes = Buffer.from(source, 'utf8');
+  const items = readSchema(bytes);
+  assert.deepEqual(Buffer.from(writeSchema(bytes, [])), bytes);
+  const one = Buffer.from(writeSchema(bytes, [{ path: items[0].path, expression: 'VAR n = 5\nRETURN n' }])).toString('utf8');
+  assert.equal(one, source.replace('VAR n = 1', 'VAR n = 5'));
+  const two = Buffer.from(writeSchema(bytes, [{ path: items[1].path, expression: ' "a" & "b" ' }])).toString('utf8');
+  assert.equal(two, source.replace('"2 + \\u0031"', '"\\"a\\" & \\"b\\""'));
+  assert.throws(() => writeSchema(bytes, [{ path: items[1].path, expression: '  ' }]), RangeError);
+});
+
+test('Saving a model keeps UTF-16 and reaches calculated tables', () => {
+  const source = '{"tables":[{"name":"T","partitions":[{"name":"T","source":{"type":"calculated","expression":"ROW(\\"v\\", 1)"}}]}]}';
+  const bytes = Buffer.from('\ufeff' + source, 'utf16le');
+  const [item] = readSchema(bytes);
+  const out = Buffer.from(writeSchema(bytes, [{ path: item.path, expression: 'ROW("v", 2)' }]));
+  assert.deepEqual(out, Buffer.from('\ufeff' + source.replace(', 1)', ', 2)'), 'utf16le'));
 });
