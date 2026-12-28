@@ -1,4 +1,4 @@
-import { h, clear, svg } from '../ui/dom.js';
+import { h, clear, svg, isApple } from '../ui/dom.js';
 import { S, errorMessage, fmt } from '../ui/strings.js';
 import { formatsFor } from '../ui/formats.js';
 import { markImg, syncMarks, watchMarks } from '../ui/mark.js';
@@ -222,7 +222,7 @@ export class App {
     this.fileName = h('button', { class: 'file-name', type: 'button', hidden: true, onclick: () => this.showDetails() }, this.fileHead, this.fileTail);
     this.daxButton = h('button', { class: 'btn btn-quiet', type: 'button', hidden: true, 'aria-haspopup': 'dialog' }, S.dax.title);
     this.fileMeta = h('span', { class: 'file-meta item-meta', hidden: true });
-    this.paletteBtn = h('button', { class: 'palette-trigger', type: 'button', hidden: true, 'aria-keyshortcuts': 'Control+K Meta+K', onclick: () => this.openPalette() }, glyph('search'), h('span', { class: 'palette-placeholder' }, S.palette.trigger), h('span', { class: 'kbd', 'aria-hidden': 'true' }, S.palette.kbd));
+    this.paletteBtn = h('button', { class: 'palette-trigger', type: 'button', hidden: true, 'aria-keyshortcuts': 'Control+K Meta+K', onclick: () => this.openPalette() }, glyph('search'), h('span', { class: 'palette-placeholder' }, S.palette.trigger), h('span', { class: 'kbd', 'aria-hidden': 'true' }, isApple() ? '⌘ K' : S.palette.kbd));
     this.printBtn = h('button', { class: 'btn btn-quiet print-button', type: 'button', hidden: true, 'aria-label': S.print, 'data-tip': S.print, onclick: () => this.openPrint() }, glyph('print'));
     this.changesBtn = h('button', { class: 'btn btn-secondary changes-button', type: 'button', hidden: true, 'aria-disabled': true, 'data-tip': S.downloadNone, onclick: () => this.ws && this.ws.openChangesTab() }, h('span', { class: 'changes-label' }, S.changesN(0)));
     this.changesSplit = h('button', { class: 'btn btn-secondary split-chevron changes-split', type: 'button', hidden: true, 'aria-label': S.download, 'data-tip': S.download, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openChangesMenu() }, '\u2304');
@@ -344,7 +344,7 @@ export class App {
       h('div', { class: 'start-tools' },
         h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => this.openShortcuts() }, S.moreShortcuts),
         this.themeBtn,
-        h('a', { class: 'btn btn-quiet', href: 'https://github.com/datakid/Quoin', target: '_blank', rel: 'noopener noreferrer' }, S.start.source)),
+        h('a', { class: 'btn btn-quiet', href: 'https://github.com/datakid/Quoin-web', target: '_blank', rel: 'noopener noreferrer' }, S.start.source)),
       h('p', { class: 'footnote' }, S.emptyFoot))));
   }
 

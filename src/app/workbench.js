@@ -1,4 +1,4 @@
-import { h, clear, svgImg } from '../ui/dom.js';
+import { h, clear, svgImg, isApple } from '../ui/dom.js';
 import { S, fmt, errorMessage } from '../ui/strings.js';
 import { Editor } from '../ui/editor.js';
 import { Grid, cellDisplay } from '../ui/grid.js';
@@ -222,7 +222,7 @@ export class Workbench {
     this.groupsEl.append(this.dropSplit);
     this.addGroup();
     this.editor = this.groups[0].editor;
-    this.runBtn = h('button', { class: 'btn btn-primary run-main', type: 'button', onclick: () => this.run() }, S.run, h('span', { class: 'item-meta' }, '⌘↵'));
+    this.runBtn = h('button', { class: 'btn btn-primary run-main', type: 'button', onclick: () => this.run() }, S.run, h('span', { class: 'item-meta run-kbd' }, isApple() ? '⌘↵' : 'Ctrl ↵'));
     this.runSplitBtn = h('button', { class: 'btn btn-primary run-split', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': S.panes.moreRun, 'data-tip': S.panes.moreRun, onclick: () => this.openRunMenu(this.runSplitBtn) }, '\u2304');
     if (this.runSlot) {
       this.runSplit = h('span', { class: 'split-run' }, this.runBtn, this.runSplitBtn);

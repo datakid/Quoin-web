@@ -48,6 +48,8 @@ export function append(el, children) {
   return el;
 }
 
+export const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
 export function clear(el) {
   while (el.firstChild) el.removeChild(el.firstChild);
   return el;

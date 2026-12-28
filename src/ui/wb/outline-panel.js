@@ -55,7 +55,7 @@ export class OutlinePanel {
         menu(btn, [{ label: S.outline.revert, run: () => this.actions.revert(key, p.name) }], () => btn.focus());
       } }, '\u22ef');
       const cl = calls.get(p.name);
-      const callBlock = cl ? h('div', { class: 'outline-links outline-calls' },
+      const callBlock = cl && (cl.calls.length || cl.calledBy.length || cl.noCallers) ? h('div', { class: 'outline-links outline-calls' },
         cl.calls.length ? h('div', { class: 'outline-label' }, S.outline.calls) : null,
         ...cl.calls.map((k) => h('button', { class: 'outline-link', type: 'button', onclick: () => this.actions.goCall(k) }, k)),
         cl.calledBy.length ? h('div', { class: 'outline-label' }, S.outline.calledBy) : null,
