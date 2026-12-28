@@ -17,6 +17,7 @@ for (const width of [700, 768, 900, 1024, 1100]) {
     expect(report.overflow).toBeLessThanOrEqual(0);
     expect(report.clipped).toEqual([]);
     expect(report.name).toBeGreaterThan(60);
+    await expect(page.locator('.topbar .palette-trigger')).toHaveAccessibleName(/Search/);
   });
 }
 
