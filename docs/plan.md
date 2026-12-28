@@ -14,7 +14,16 @@ Ordered by value against risk. Each item can ship on its own.
 | Power Pivot `item.data` | No | Binary model, stays read-only and says so |
 | `.pbix` | No | Binary model, stays unsupported and says to export a template |
 
-Next: connection commands, then `.pbit`. Update the read-only wording in the README and in `src/ui/strings.js` as each source becomes editable.
+Next: connection commands, then `.pbit`.
+
+How editing is split:
+
+- `src/core/dax.js` reads each source and names its writer.
+- `src/core/dax-write.js` splices `model.bim` text, and `src/core/dax-text.js` keeps its encoding.
+- `src/core/dax-document.js` holds drafts, revert and save, with no DOM.
+- `src/ui/dax.js` only draws the dialog.
+
+`.pbit` can add its own writer behind the same document. Connection commands must not: they belong to the open workbook, so they need an edit type in the workbook session to appear in the changes list, the diff and the workbook save. Update the read-only wording in the README and in `src/ui/strings.js` as each source becomes editable.
 
 - Move DAX out of the dialog into the navigator and editor tabs, next to queries and macros.
 - Add DAX highlighting and completion for tables, columns and measures.

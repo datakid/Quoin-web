@@ -1,6 +1,7 @@
 import { readZip } from './zip-read.js';
 import { powerPivot } from './powerpivot.js';
-import { decodeSchema } from './dax-write.js';
+import { decodeSchema } from './dax-text.js';
+import { writeSchema } from './dax-write.js';
 
 const schemaLimit = 32 * 1024 * 1024;
 
@@ -43,7 +44,7 @@ export async function powerBi(file) {
   const bim = /\.bim$/i.test(file.name);
   if (file.size > (bim ? schemaLimit : 200000000)) throw new RangeError('File size');
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bim) return { items: readSchema(bytes), source: bytes };
+  if (bim) return { items: readSchema(bytes), source: bytes, write: writeSchema };
   const zip = readZip(bytes);
   const schema = zip.get('DataModelSchema');
   if (!schema && zip.has('DataModel')) return { items: [], notice: 'binary' };

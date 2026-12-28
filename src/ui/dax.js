@@ -1,55 +1,52 @@
 import { h, clear } from './dom.js';
 import { openDialog, confirmDialog } from './dialogs.js';
 import { S } from './strings.js';
-import { writeSchema } from '../core/dax-write.js';
+import { daxDocument } from '../core/dax-document.js';
 
-export function daxDialog(filename, { items, notice, source }, save) {
+export function daxDialog(filename, model, save) {
+  const doc = daxDocument(model);
+  const { items, notice } = doc;
   const labels = S.dax;
   const search = h('input', { type: 'search', placeholder: labels.search, 'aria-label': labels.search });
   const list = h('div', { class: 'dax-list' });
   const title = h('strong', { 'aria-live': 'polite' });
-  const editable = Boolean(source && save);
+  const editable = doc.editable && Boolean(save);
   const code = editable
     ? h('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off' })
     : h('pre', { tabindex: '0', 'aria-labelledby': 'dax-title' });
   const pane = h('div', { class: 'dax-pane' }, title, code);
-  const edits = new Map();
   const status = h('span', { class: 'item-meta', role: 'status' });
   const revert = h('button', { type: 'button', class: 'btn', disabled: true }, labels.revert);
   const saveButton = h('button', { type: 'button', class: 'btn btn-primary', disabled: true }, labels.save);
   let current;
   let currentButton;
-  let original = source;
   const leave = event => { event.preventDefault(); event.returnValue = ''; };
   const sync = () => {
-    const empty = [...edits.values()].some(value => !value.trim());
-    revert.disabled = !current || !edits.has(current);
-    saveButton.disabled = !edits.size || empty;
-    status.textContent = empty ? labels.empty : '';
-    currentButton?.classList.toggle('dax-edited', edits.has(current));
-    if (edits.size) window.addEventListener('beforeunload', leave);
+    revert.disabled = !current || !doc.changed(current);
+    saveButton.disabled = !doc.changes || doc.invalid;
+    status.textContent = doc.invalid ? labels.empty : '';
+    currentButton?.classList.toggle('dax-edited', Boolean(current && doc.changed(current)));
+    if (doc.changes) window.addEventListener('beforeunload', leave);
     else window.removeEventListener('beforeunload', leave);
   };
   code.oninput = () => {
-    if (code.value === current.expression) edits.delete(current);
-    else edits.set(current, code.value);
+    doc.set(current, code.value);
     sync();
   };
   revert.onclick = () => {
-    edits.delete(current);
-    code.value = current.expression;
+    doc.revert(current);
+    code.value = doc.text(current);
     sync();
   };
   saveButton.onclick = () => {
+    let bytes;
     try {
-      original = writeSchema(original, [...edits].map(([item, expression]) => ({ path: item.path, expression })));
+      bytes = doc.save();
     } catch {
       status.textContent = labels.saveFailed;
       return;
     }
-    save(original, filename);
-    for (const [item, expression] of edits) item.expression = expression.trim();
-    edits.clear();
+    save(bytes, filename);
     for (const button of list.children) button.classList.remove('dax-edited');
     sync();
     status.textContent = labels.saved;
@@ -66,7 +63,7 @@ export function daxDialog(filename, { items, notice, source }, save) {
       if (term && !name.toLowerCase().includes(term) && !item.expression.toLowerCase().includes(term)) continue;
       const button = h('button', { type: 'button', 'aria-pressed': 'false' },
         h('span', { class: 'item-meta' }, labels[item.kind]), h('span', {}, name));
-      if (edits.has(item)) button.classList.add('dax-edited');
+      if (doc.changed(item)) button.classList.add('dax-edited');
       button.onclick = () => {
         if (active) active.setAttribute('aria-pressed', 'false');
         active = button;
@@ -75,7 +72,7 @@ export function daxDialog(filename, { items, notice, source }, save) {
         current = item;
         currentButton = button;
         if (editable) {
-          code.value = edits.get(item) ?? item.expression;
+          code.value = doc.text(item);
           code.setAttribute('aria-label', name);
           code.disabled = false;
           sync();
@@ -101,11 +98,11 @@ export function daxDialog(filename, { items, notice, source }, save) {
     render();
   }
   const close = async () => {
-    if (edits.size && !(await confirmDialog({ title: labels.discardTitle, body: labels.discardBody(edits.size), confirmLabel: labels.discard }))) return;
+    if (doc.changes && !(await confirmDialog({ title: labels.discardTitle, body: labels.discardBody(doc.changes), confirmLabel: labels.discard }))) return;
     dialog.close();
   };
   dialog.addEventListener('cancel', event => {
-    if (!edits.size) return;
+    if (!doc.changes) return;
     event.preventDefault();
     close();
   });

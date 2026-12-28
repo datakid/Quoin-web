@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readSchema, workbookDax } from '../../src/core/dax.js';
 import { writeSchema } from '../../src/core/dax-write.js';
+import { daxDocument } from '../../src/core/dax-document.js';
 import { unpackChunks } from '../../src/core/powerpivot.js';
 import { parseXml } from '../../src/core/xml.js';
 
@@ -61,4 +62,25 @@ test('Saving a model keeps UTF-16 and reaches calculated tables', () => {
   const [item] = readSchema(bytes);
   const out = Buffer.from(writeSchema(bytes, [{ path: item.path, expression: 'ROW("v", 2)' }]));
   assert.deepEqual(out, Buffer.from('\ufeff' + source.replace(', 1)', ', 2)'), 'utf16le'));
+});
+
+test('A DAX document tracks drafts and saves them in turn', () => {
+  const bytes = Buffer.from(JSON.stringify({ tables: [{ name: 'T', measures: [{ name: 'M', expression: 'VAR n = 1\r\nRETURN n' }] }] }));
+  const items = readSchema(bytes);
+  const doc = daxDocument({ items, source: bytes, write: writeSchema });
+  const [item] = doc.items;
+  doc.set(item, 'VAR n = 2\nRETURN n');
+  assert.equal(doc.changes, 1);
+  doc.set(item, 'VAR n = 1\nRETURN n');
+  assert.equal(doc.changes, 0);
+  doc.set(item, ' ');
+  assert.equal(doc.invalid, true);
+  doc.revert(item);
+  assert.equal(doc.invalid, false);
+  doc.set(item, 'VAR n = 2\nRETURN n');
+  doc.save();
+  doc.set(item, 'VAR n = 3\nRETURN n');
+  assert.equal(readSchema(doc.save())[0].expression, 'VAR n = 3\r\nRETURN n');
+  assert.equal(items[0].expression, 'VAR n = 1\r\nRETURN n');
+  assert.equal(daxDocument({ items }).editable, false);
 });

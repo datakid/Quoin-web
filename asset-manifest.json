@@ -1,5 +1,5 @@
 {
-  "version": "152deb01557c3854",
+  "version": "a252c503b6874d0b",
   "files": [
     "./",
     "index.html",
@@ -72,6 +72,8 @@
     "src/core/compare/cache-compare.js",
     "src/core/cp437.js",
     "src/core/crc32.js",
+    "src/core/dax-document.js",
+    "src/core/dax-text.js",
     "src/core/dax-write.js",
     "src/core/dax.js",
     "src/core/diff.js",
