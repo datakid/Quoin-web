@@ -5,6 +5,11 @@ on:
   pull_request:
     branches: [main, fable, 'fable-*']
   workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: Regenerate the visual baselines (run from fable)
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -12,8 +17,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -61,18 +66,18 @@ jobs:
           sh scripts/ci-annotate.sh "feature groups" features-short.log -E '.'
           exit 0
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-results
           path: test-results
           if-no-files-found: ignore
   baselines:
-    if: ${{ github.ref == 'refs/heads/fable' && contains(github.event.head_commit.message, '[update-baselines]') }}
+    if: ${{ github.ref == 'refs/heads/fable' && (contains(github.event.head_commit.message, '[update-baselines]') || inputs.update_baselines == true) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm

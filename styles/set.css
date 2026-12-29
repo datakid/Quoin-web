@@ -335,7 +335,15 @@
 @media (max-width: 899px) {
   .set-shell[data-mode="file"] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(70vh, auto);
+    grid-template-rows: max-content minmax(70vh, auto);
+  }
+
+  .set-shell[data-mode="file"] .set-files {
+    max-height: 30vh;
+  }
+
+  .set-shell[data-mode="file"] .set-files > * {
+    flex-shrink: 0;
   }
 
   .set-shell {

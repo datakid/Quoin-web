@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { openApp, loadFile, item, runButton, fx } from './helpers.js';
+import { openApp, loadFile, item, runButton, fx, ext } from './helpers.js';
+import { openSet } from './fable-batch.js';
 
 for (const width of [700, 768, 900, 1024, 1100]) {
   test(`the top bar fits at ${width} px`, async ({ page }) => {
@@ -33,3 +34,21 @@ test('starting a run does not move the top bar', async ({ page }) => {
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(runButton(page)).toBeVisible();
 });
+
+for (const width of [768, 900, 1024, 1100]) {
+  test(`a file opened from a folder fits at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const name = 'a-rather-long-workbook-name-2026.xlsm';
+    await openSet(page, [[name, ext('pq_vba_complex.xlsm')], ['b.xlsm', ext('pq_vba_complex.xlsm')]]);
+    await page.getByText(name).first().click();
+    await expect(page.locator('.topbar .run-main')).toBeVisible();
+    const report = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      right: Math.max(...[...document.querySelectorAll('.topbar button')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect().right)) - innerWidth,
+      filter: document.querySelector('.set-files input').getBoundingClientRect().height
+    }));
+    expect(report.overflow).toBeLessThanOrEqual(0);
+    expect(report.right).toBeLessThanOrEqual(0);
+    expect(report.filter).toBeGreaterThanOrEqual(28);
+  });
+}

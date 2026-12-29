@@ -484,7 +484,7 @@ pw	[chromium] e2e/rail.spec.js › T-B-10: type-ahead jumps to the next item sta
 pw	[chromium] e2e/refinement.spec.js › T-V-04: each layer carries at most one filled primary button
 pw	[chromium] e2e/refinement.spec.js › T-V-05: interactive targets are at least 24 px tall on a desktop pointer
 pw	[chromium] e2e/refinement.spec.js › T-V-05: on touch the rail rows and controls reach 44 px
-pw	[chromium] e2e/refinement.spec.js › T-V-06: panes float on the ground with a gutter and the page never scrolls sideways
+pw	[chromium] e2e/refinement.spec.js › T-V-06: panes meet at a 1 px seam and the page never scrolls sideways
 pw	[chromium] e2e/refinement.spec.js › T-V-08: comfortable density is the default and compact tightens rows for the session
 pw	[chromium] e2e/results.spec.js › T-E-07: a function is described and not run
 pw	[chromium] e2e/results.spec.js › T-E-07: a list longer than the display limit says how many rows are shown
@@ -1017,7 +1017,7 @@ pw	[firefox] e2e/rail.spec.js › T-B-10: type-ahead jumps to the next item star
 pw	[firefox] e2e/refinement.spec.js › T-V-04: each layer carries at most one filled primary button
 pw	[firefox] e2e/refinement.spec.js › T-V-05: interactive targets are at least 24 px tall on a desktop pointer
 pw	[firefox] e2e/refinement.spec.js › T-V-05: on touch the rail rows and controls reach 44 px
-pw	[firefox] e2e/refinement.spec.js › T-V-06: panes float on the ground with a gutter and the page never scrolls sideways
+pw	[firefox] e2e/refinement.spec.js › T-V-06: panes meet at a 1 px seam and the page never scrolls sideways
 pw	[firefox] e2e/refinement.spec.js › T-V-08: comfortable density is the default and compact tightens rows for the session
 pw	[firefox] e2e/results.spec.js › T-E-07: a function is described and not run
 pw	[firefox] e2e/results.spec.js › T-E-07: a list longer than the display limit says how many rows are shown
@@ -1510,7 +1510,7 @@ pw	[webkit] e2e/rail.spec.js › T-B-10: type-ahead jumps to the next item start
 pw	[webkit] e2e/refinement.spec.js › T-V-04: each layer carries at most one filled primary button
 pw	[webkit] e2e/refinement.spec.js › T-V-05: interactive targets are at least 24 px tall on a desktop pointer
 pw	[webkit] e2e/refinement.spec.js › T-V-05: on touch the rail rows and controls reach 44 px
-pw	[webkit] e2e/refinement.spec.js › T-V-06: panes float on the ground with a gutter and the page never scrolls sideways
+pw	[webkit] e2e/refinement.spec.js › T-V-06: panes meet at a 1 px seam and the page never scrolls sideways
 pw	[webkit] e2e/refinement.spec.js › T-V-08: comfortable density is the default and compact tightens rows for the session
 pw	[webkit] e2e/results.spec.js › T-E-07: a function is described and not run
 pw	[webkit] e2e/results.spec.js › T-E-07: a list longer than the display limit says how many rows are shown

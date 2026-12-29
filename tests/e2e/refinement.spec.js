@@ -45,7 +45,7 @@ test('T-V-05: interactive targets are at least 24 px tall on a desktop pointer',
   expect(small).toEqual([]);
 });
 
-test('T-V-06: panes float on the ground with a gutter and the page never scrolls sideways', async ({ page }) => {
+test('T-V-06: panes meet at a 1 px seam and the page never scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openQuery(page);
   const m = await page.evaluate(() => {

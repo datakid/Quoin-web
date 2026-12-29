@@ -55,8 +55,6 @@ How editing is split:
 
 ## 6. Repo upkeep
 
-- Review the screenshots in `tests/__visual__`. CI regenerated them after the workbench redesign and only a sample was checked by eye.
-- Rename `T-V-06`. Its title still says the panes float with a gutter, but it now checks a 1 px seam. Update the name in `docs/merge` in the same commit.
-- Move the CI actions to releases that run on Node 24. The current ones target Node 20, which GitHub has deprecated.
-- Let the `baselines` job in `.github/workflows/ci.yml` run from a manual dispatch. It now runs only for a `[update-baselines]` commit on `fable`.
+- Review the rest of the dark theme screenshots in `tests/__visual__` by eye. Only some have been checked since CI regenerated them.
+- At about 1100 px, a file opened from a folder leaves the editor narrow, with four columns side by side. Decide which panel should give way.
 - Fold `styles/workbench.css` into the stylesheets it overrides, so each rule lives in one place.
