@@ -54,3 +54,17 @@ for (const width of [390, 768, 900, 1024, 1100]) {
     expect(report.tabs).toBeLessThanOrEqual(0);
   });
 }
+
+for (const [width, start] of [[1100, 'closed'], [1200, 'closed'], [1280, 'open']]) {
+  test(`a file opened from a folder leaves room for the editor at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openSet(page, [['a.xlsm', ext('pq_vba_complex.xlsm')], ['b.xlsm', ext('pq_vba_complex.xlsm')]]);
+    await page.getByText('a.xlsm').first().click();
+    await expect(page.locator('.workspace')).toHaveAttribute('data-inspector', start);
+    expect((await page.locator('.editor-wrap').boundingBox()).width).toBeGreaterThan(340);
+    if (start === 'closed') {
+      await page.getByRole('button', { name: 'Show or hide the steps panel' }).click();
+      await expect(page.locator('.workspace')).toHaveAttribute('data-inspector', 'open');
+    }
+  });
+}

@@ -55,6 +55,4 @@ How editing is split:
 
 ## 6. Repo upkeep
 
-- Review the rest of the dark theme screenshots in `tests/__visual__` by eye. Only some have been checked since CI regenerated them.
-- At about 1100 px, a file opened from a folder leaves the editor narrow, with four columns side by side. Decide which panel should give way.
 - Fold `styles/workbench.css` into the stylesheets it overrides, so each rule lives in one place.

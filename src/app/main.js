@@ -898,6 +898,7 @@ export class App {
     });
     this.ws.onSave = (bytes, name, mime) => saveBytes(bytes, name, mime);
     this.ws.readoutEl = this.barEl;
+    if (inSet && window.matchMedia('(min-width: 1100px) and (max-width: 1279px)').matches) this.ws.toggleInspector();
     this.ws.onProblems = (counts) => {
       const n = counts.error + counts.warning + counts.info;
       this.problemsBtn.textContent = S.problems.count(n);
