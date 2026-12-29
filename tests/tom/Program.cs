@@ -4,7 +4,8 @@ const string Suffix = " + 0";
 
 if (args[0] == "make")
 {
-    File.WriteAllText(args[1], JsonSerializer.SerializeDatabase(Build()));
+    var options = new SerializeOptions { SplitMultilineStrings = args[2] == "split" };
+    File.WriteAllText(args[1], JsonSerializer.SerializeDatabase(Build(), options));
     return 0;
 }
 
