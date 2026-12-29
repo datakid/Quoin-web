@@ -26,5 +26,6 @@ jobs:
           code=0
           bash tests/tom/run.sh "$RUNNER_TEMP" > "$RUNNER_TEMP/tom.log" 2>&1 || code=$?
           cat "$RUNNER_TEMP/tom.log"
-          sh scripts/ci-annotate.sh "tabular object model" "$RUNNER_TEMP/tom.log" -E '^(PASS|FAIL|edited)|error|Exception'
+          { grep -E '^(PASS|FAIL|edited)' "$RUNNER_TEMP/tom.log" || true; tail -n 15 "$RUNNER_TEMP/tom.log"; } > "$RUNNER_TEMP/tom.summary"
+          sh scripts/ci-annotate.sh "tabular object model" "$RUNNER_TEMP/tom.summary" -E '.'
           exit $code
