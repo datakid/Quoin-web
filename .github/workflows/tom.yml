@@ -1,0 +1,30 @@
+name: tom
+on:
+  push:
+    branches: [main, fable, 'fable-*']
+    paths:
+      - 'src/core/dax*.js'
+      - 'tests/tom/**'
+      - '.github/workflows/tom.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - name: Load an edited model with the Tabular Object Model
+        run: |
+          code=0
+          bash tests/tom/run.sh "$RUNNER_TEMP" > "$RUNNER_TEMP/tom.log" 2>&1 || code=$?
+          cat "$RUNNER_TEMP/tom.log"
+          sh scripts/ci-annotate.sh "tabular object model" "$RUNNER_TEMP/tom.log" -E '^(PASS|FAIL|edited)|error|Exception'
+          exit $code
