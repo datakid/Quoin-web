@@ -335,7 +335,7 @@
 @media (max-width: 899px) {
   .set-shell[data-mode="file"] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: max-content minmax(70vh, auto);
+    grid-template-rows: max-content minmax(0, 1fr);
   }
 
   .set-shell[data-mode="file"] .set-files {

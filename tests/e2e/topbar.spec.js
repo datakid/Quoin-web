@@ -35,7 +35,7 @@ test('starting a run does not move the top bar', async ({ page }) => {
   await expect(runButton(page)).toBeVisible();
 });
 
-for (const width of [768, 900, 1024, 1100]) {
+for (const width of [390, 768, 900, 1024, 1100]) {
   test(`a file opened from a folder fits at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const name = 'a-rather-long-workbook-name-2026.xlsm';
@@ -45,10 +45,12 @@ for (const width of [768, 900, 1024, 1100]) {
     const report = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth - innerWidth,
       right: Math.max(...[...document.querySelectorAll('.topbar button')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect().right)) - innerWidth,
-      filter: document.querySelector('.set-files input').getBoundingClientRect().height
+      filter: document.querySelector('.set-files input').getBoundingClientRect().height,
+      tabs: (document.querySelector('.bottombar')?.getBoundingClientRect().bottom || 0) - innerHeight
     }));
     expect(report.overflow).toBeLessThanOrEqual(0);
     expect(report.right).toBeLessThanOrEqual(0);
     expect(report.filter).toBeGreaterThanOrEqual(28);
+    expect(report.tabs).toBeLessThanOrEqual(0);
   });
 }
