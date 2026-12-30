@@ -7,12 +7,14 @@ import { composeModuleText } from '../core/vba/writeback.js';
 import { suggestedFileName } from '../core/filename.js';
 import { validateModuleText } from '../core/vba/validate.js';
 import { QuoinError } from '../core/errors.js';
+import { daxCommands, commandLines } from '../core/dax-connections.js';
 
 export class Session {
   constructor() {
     this.wb = null;
     this.queryEdits = new Map();
     this.moduleEdits = new Map();
+    this.commandEdits = new Map();
     this.bindings = new Map();
     this.snapshotCache = null;
     this.size = 0;
@@ -25,8 +27,27 @@ export class Session {
     this.size = bytes.length;
     this.queryEdits = new Map();
     this.moduleEdits = new Map();
+    this.commandEdits = new Map();
     this.snapshotCache = null;
     return wb;
+  }
+
+  command(id) {
+    return (this.wb ? daxCommands(this.wb) : []).find((c) => c.id === id) || null;
+  }
+
+  commandText(id) {
+    return this.commandEdits.has(id) ? this.commandEdits.get(id) : commandLines(this.command(id).command);
+  }
+
+  setCommand(id, text) {
+    const next = commandLines(text);
+    if (next === commandLines(this.command(id).command)) this.commandEdits.delete(id);
+    else this.commandEdits.set(id, next);
+  }
+
+  revertCommand(id) {
+    this.commandEdits.delete(id);
   }
 
   get queries() {
@@ -79,7 +100,12 @@ export class Session {
     }
     const modules = new Map();
     for (const [name, current] of this.moduleEdits) modules.set(name, { original: this.originalText({ type: 'module', name }), current });
-    return { queries, modules, count: queries.size + modules.size };
+    const commands = new Map();
+    for (const [id, current] of this.commandEdits) {
+      const entry = this.command(id);
+      commands.set(entry.name, { original: commandLines(entry.command), current });
+    }
+    return { queries, modules, commands, count: queries.size + modules.size + commands.size };
   }
 
   isDirty() {
@@ -155,6 +181,7 @@ export class Session {
     return buildWorkbook(this.wb, {
       queryEdits: this.queryEdits,
       vbaEdits: this.moduleEdits,
+      commandEdits: this.commandEdits,
       refreshOnLoad,
       acknowledgeSignature,
       faultInject,

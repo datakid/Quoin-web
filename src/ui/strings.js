@@ -10,6 +10,7 @@ export const S = {
   dax: {
     title: 'DAX', search: 'Find a name or expression', readOnly: 'Read only',
     editable: 'Editable. Saving downloads a copy. Expressions are not checked or run.',
+    live: 'Connection commands can be edited and are saved with the workbook. Everything else is read only. Nothing is checked or run.',
     save: 'Save model', revert: 'Revert', saved: 'Saved a copy.', empty: 'An expression cannot be empty.',
     saveFailed: 'Could not write this model.',
     discardTitle: 'Discard DAX edits?', discard: 'Discard',
@@ -125,6 +126,7 @@ export const S = {
   changesTitle: 'Changes',
   changesQueryKind: 'Query',
   changesModuleKind: 'Macro',
+  changesCommandKind: 'DAX command',
   changeStats: (a, r) => `+${a} −${r}`,
   diffAdded: 'Added line',
   diffRemoved: 'Removed line',
@@ -462,7 +464,10 @@ export const S = {
   replaceBody: (name) => `${name} is the file you opened. Saving here replaces it.`,
   replaceConfirm: 'Replace the original',
   chooseAnotherName: 'Choose another name',
-  changedSummary: (qn, mn) => `${qn ? `${qn} ${qn === 1 ? 'query' : 'queries'}` : ''}${qn && mn ? ' and ' : ''}${mn ? `${mn} ${mn === 1 ? 'module' : 'modules'}` : ''} changed.`,
+  changedSummary: (qn, mn, cn = 0) => {
+    const parts = [[qn, 'query', 'queries'], [mn, 'module', 'modules'], [cn, 'DAX command', 'DAX commands']].filter(([n]) => n).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`);
+    return `${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts.join('')} changed.`;
+  },
   fileMeta: (bytes) => `${(bytes / 1024).toFixed(1)} KB`,
   sizeKb: (bytes) => `${(bytes / 1024).toFixed(1)} KB`,
   lineCol: (message, line, col) => `${message} Line ${line}, column ${col}.`,
@@ -1114,6 +1119,8 @@ export const ERRORS = {
   'vba.write': 'The macro project could not be written. Nothing was downloaded.',
   'vba.dir': 'The macro project index is damaged and could not be read.',
   'vba.unknown': 'A macro in the project was not found. Reopen the file and try again.',
+  'dax.unknown': 'A DAX connection in the workbook was not found. Reopen the file and try again.',
+  'dax.empty': 'A DAX command cannot be empty.',
   'vba.compress': 'The macro code could not be compressed. Nothing was downloaded.',
   'check.vba': 'The saved file did not match the edits, so nothing was downloaded. Use Copy details and report them.',
   'check.query': 'The saved file did not match the edits, so nothing was downloaded. Use Copy details and report them.',

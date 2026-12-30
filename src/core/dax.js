@@ -3,6 +3,7 @@ import { powerPivot } from './powerpivot.js';
 import { decodeSchema } from './dax-text.js';
 import { writeSchema } from './dax-write.js';
 import { writeTemplate } from './dax-template.js';
+import { daxCommands } from './dax-connections.js';
 
 const schemaLimit = 32 * 1024 * 1024;
 
@@ -57,10 +58,7 @@ export async function powerBi(file) {
 export async function workbookDax(wb) {
   const { add, items } = collect();
   try {
-    for (const connection of wb.connections.doc?.root.findAll('connection') || []) {
-      const command = connection.child('dbPr')?.attr('command') || '';
-      if (/^\s*(EVALUATE\b|DEFINE\s+(MEASURE|VAR|TABLE|COLUMN|FUNCTION)\b)/i.test(command)) add('query', '', connection.attr('name'), command);
-    }
+    for (const { id, name, command } of daxCommands(wb)) add('query', '', name, command, [id]);
     if (wb.hasDataModel) powerPivot(await wb.pkg.bytes('xl/model/item.data'), add);
     return { items };
   } catch {

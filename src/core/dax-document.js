@@ -8,6 +8,9 @@ export function daxDocument({ items, notice, source, write }) {
     items: entries,
     notice,
     editable: Boolean(write),
+    live: false,
+    canEdit: () => Boolean(write),
+    select() {},
     get changes() {
       return drafts.size;
     },

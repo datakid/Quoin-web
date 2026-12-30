@@ -4,7 +4,7 @@ Ordered by value against risk. Each item can ship on its own.
 
 ## 1. Editable DAX where the format allows it
 
-`model.bim` and `.pbit` expressions can be edited and saved from the DAX dialog. Every other source is read-only. A saved `.pbit` still needs checking in Power BI Desktop.
+`model.bim`, `.pbit` and workbook connection commands can be edited. Power Pivot measures and `.pbix` are read-only. A saved `.pbit` still needs checking in Power BI Desktop, and a saved connection command in Excel.
 
 | Source | Can it be written | How |
 | --- | --- | --- |
@@ -14,7 +14,6 @@ Ordered by value against risk. Each item can ship on its own.
 | Power Pivot `item.data` | No | Binary model, stays read-only and says so |
 | `.pbix` | No | Binary model, stays unsupported and says to export a template |
 
-Next: connection commands.
 
 How editing is split:
 
@@ -23,7 +22,7 @@ How editing is split:
 - `src/core/dax-document.js` holds drafts, revert and save, with no DOM.
 - `src/ui/dax.js` only draws the dialog.
 
-`src/core/dax-template.js` wraps the same writer for `.pbit`. Connection commands must not go through this document: they belong to the open workbook, so they need an edit type in the workbook session to appear in the changes list, the diff and the workbook save. Update the read-only wording in the README and in `src/ui/strings.js` as each source becomes editable.
+`src/core/dax-template.js` wraps the same writer for `.pbit`. Connection commands are kept in the workbook session and written by `src/core/dax-connections.js`, so they share the changes list and the workbook save.
 
 - Move DAX out of the dialog into the navigator and editor tabs, next to queries and macros.
 - Add DAX highlighting and completion for tables, columns and measures.

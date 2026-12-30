@@ -4,13 +4,13 @@ import { S } from './strings.js';
 import { daxDocument } from '../core/dax-document.js';
 
 export function daxDialog(filename, model, save) {
-  const doc = daxDocument(model);
+  const doc = model.live ? model : daxDocument(model);
   const { items, notice } = doc;
   const labels = S.dax;
   const search = h('input', { type: 'search', placeholder: labels.search, 'aria-label': labels.search });
   const list = h('div', { class: 'dax-list' });
   const title = h('strong', { 'aria-live': 'polite' });
-  const editable = doc.editable && Boolean(save);
+  const editable = doc.editable && (doc.live || Boolean(save));
   const code = editable
     ? h('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off' })
     : h('pre', { tabindex: '0', 'aria-labelledby': 'dax-title' });
@@ -23,7 +23,7 @@ export function daxDialog(filename, model, save) {
   let saving = false;
   const leave = event => { event.preventDefault(); event.returnValue = ''; };
   const sync = () => {
-    revert.disabled = !current || !doc.changed(current);
+    revert.disabled = !current || !(doc.changed(current) || (doc.live && doc.invalid));
     saveButton.disabled = saving || !doc.changes || doc.invalid;
     status.textContent = doc.invalid ? labels.empty : '';
     currentButton?.classList.toggle('dax-edited', Boolean(current && doc.changed(current)));
@@ -55,7 +55,7 @@ export function daxDialog(filename, model, save) {
   };
   const dialog = h('dialog', { class: 'dax-dialog', 'aria-labelledby': 'dax-title' },
     h('h2', { id: 'dax-title' }, labels.title, ' · ', filename),
-    h('p', { class: 'item-meta' }, notice ? labels[notice] : items.length ? (editable ? labels.editable : labels.readOnly) : labels.none));
+    h('p', { class: 'item-meta' }, notice ? labels[notice] : items.length ? (editable ? (doc.live ? labels.live : labels.editable) : labels.readOnly) : labels.none));
   function render() {
     clear(list);
     const term = search.value.toLowerCase().trim();
@@ -72,11 +72,13 @@ export function daxDialog(filename, model, save) {
         button.setAttribute('aria-pressed', 'true');
         title.textContent = name;
         current = item;
+        doc.select();
         currentButton = button;
         if (editable) {
           code.value = doc.text(item);
           code.setAttribute('aria-label', name);
           code.disabled = false;
+          code.readOnly = !doc.canEdit(item);
           sync();
         } else code.textContent = item.expression;
         code.scrollTop = 0;
@@ -109,6 +111,6 @@ export function daxDialog(filename, model, save) {
     close();
   });
   dialog.addEventListener('close', () => window.removeEventListener('beforeunload', leave));
-  dialog.append(h('div', { class: 'dialog-actions' }, ...(editable ? [status, revert, saveButton] : []), h('button', { type: 'button', class: 'btn', onclick: close }, S.close)));
+  dialog.append(h('div', { class: 'dialog-actions' }, ...(editable ? [status, revert, ...(doc.live ? [] : [saveButton])] : []), h('button', { type: 'button', class: 'btn', onclick: close }, S.close)));
   openDialog(dialog);
 }

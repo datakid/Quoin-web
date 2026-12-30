@@ -3,6 +3,7 @@ import { removeVbaSignatures } from './opc.js';
 import { changedQueryEdits } from './pq/writeback.js';
 import { writeQueryChanges } from './pq/members.js';
 import { writeVbaProject } from './vba/writeback.js';
+import { changedCommandEdits, daxCommands, writeCommands } from './dax-connections.js';
 import { openWorkbook } from './workbook.js';
 import { parseXml } from './xml.js';
 import { equalBytes } from './bytes.js';
@@ -35,6 +36,7 @@ export function emptyChangeSet() {
     queries: { add: new Map(), replace: new Map(), rename: new Map(), remove: new Set() },
     modules: { add: new Map(), replace: new Map(), remove: new Set() },
     sheets: { add: [], write: [] },
+    commands: new Map(),
     refreshOnLoad: new Set(),
     acknowledgeSignature: false
   };
@@ -49,6 +51,7 @@ function completeChangeSet(changeSet) {
     queries: viewedQueries({ ...base.queries, ...(changeSet.queries || {}) }),
     modules: viewedModules({ ...base.modules, ...(changeSet.modules || {}) }),
     sheets: { ...base.sheets, ...(changeSet.sheets || {}) },
+    commands: changeSet.commands || base.commands,
     refreshOnLoad: changeSet.refreshOnLoad || base.refreshOnLoad,
     acknowledgeSignature: !!changeSet.acknowledgeSignature
   };
@@ -58,10 +61,11 @@ function refuseMixedSheets(cs) {
   if (cs.sheets.write.length && cs.sheets.add.length) throw new TypeError('new sheets and range writes cannot share one change set');
 }
 
-export async function buildWorkbook(wb, { queryEdits = new Map(), vbaEdits = new Map(), refreshOnLoad = true, checkSection = null, acknowledgeSignature = false, faultInject = false } = {}) {
+export async function buildWorkbook(wb, { queryEdits = new Map(), vbaEdits = new Map(), commandEdits = new Map(), refreshOnLoad = true, checkSection = null, acknowledgeSignature = false, faultInject = false } = {}) {
   const cs = emptyChangeSet();
   for (const [name, text] of changedQueryEdits(wb, queryEdits)) cs.queries.replace.set(name, text);
   for (const [name, view] of changedVbaEdits(wb, vbaEdits)) cs.modules.replace.set(name, view);
+  cs.commands = changedCommandEdits(wb, commandEdits);
   cs.acknowledgeSignature = acknowledgeSignature;
   return applyChangeSet(wb, cs, { refreshOnLoad, checkSection, faultInject });
 }
@@ -93,6 +97,11 @@ export async function applyChangeSet(wb, changeSet, { now, refreshOnLoad = true,
     for (const [part, text] of written.texts) partTexts.set(part, text);
     for (const [part, ins] of written.insertions) insertions.set(part, ins);
   }
+  if (cs.commands.size) {
+    const written = await writeCommands(wb, pkg, cs.commands, { refreshOnLoad });
+    touched.add(written.part);
+    partTexts.set(written.part, written.text);
+  }
   let signatureRemoved = false;
   if (cs.modules.replace.size || cs.modules.add.size || cs.modules.remove.size) {
     if (!wb.vba || !wb.vba.project) throw new QuoinError('vba.unreadable', 'no readable VBA project');
@@ -113,6 +122,7 @@ export async function applyChangeSet(wb, changeSet, { now, refreshOnLoad = true,
     name: suggestedFileName(wb),
     queriesChanged: q.add.size + q.replace.size + q.rename.size + q.remove.size,
     modulesChanged: cs.modules.add.size + cs.modules.replace.size + cs.modules.remove.size,
+    commandsChanged: cs.commands.size,
     signatureRemoved
   };
 }
@@ -178,6 +188,8 @@ export async function selfCheck(wb, bytes, { changes, touched, addedParts, remov
       if (got.original !== want.text) throw new QuoinError('check.query', want.kind === 'untouched' ? 'untouched query changed' : 'query text differs after write', name);
     }
     if (back.queries.length !== wantQueries.size) throw new QuoinError('check.query', 'query count changed');
+    const commandsBack = daxCommands(back);
+    for (const [id, want] of changes.commands) if (commandsBack.find((c) => c.id === id)?.command !== want) throw new QuoinError('check.query', 'command differs after write', id);
     const m = changes.modules;
     if (m.replace.size || m.add.size || m.remove.size) {
       const wantModules = expectedModules(wb, m);

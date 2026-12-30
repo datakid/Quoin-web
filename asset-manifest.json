@@ -1,5 +1,5 @@
 {
-  "version": "087ed868631d19e7",
+  "version": "66dc0bac89cedd18",
   "files": [
     "./",
     "index.html",
@@ -72,7 +72,9 @@
     "src/core/compare/cache-compare.js",
     "src/core/cp437.js",
     "src/core/crc32.js",
+    "src/core/dax-connections.js",
     "src/core/dax-document.js",
+    "src/core/dax-session.js",
     "src/core/dax-template.js",
     "src/core/dax-text.js",
     "src/core/dax-write.js",

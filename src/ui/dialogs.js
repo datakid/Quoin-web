@@ -239,7 +239,8 @@ export function diffTable(name, before, after) {
 export function changesBody(changes, { summaries = new Map(), problems = [] }) {
   const entries = [
     ...[...changes.queries].map(([name, c]) => ({ kind: S.changesQueryKind, name, ...c })),
-    ...[...changes.modules].map(([name, c]) => ({ kind: S.changesModuleKind, name, ...c }))
+    ...[...changes.modules].map(([name, c]) => ({ kind: S.changesModuleKind, name, ...c })),
+    ...[...changes.commands].map(([name, c]) => ({ kind: S.changesCommandKind, name, ...c }))
   ];
   const sections = entries.map((e) => {
     const stats = diffStats(diffLines(e.original, e.current));

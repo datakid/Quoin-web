@@ -11,6 +11,7 @@ import { outlineModule } from '../core/vba/outline.js';
 import { stepsOf } from '../core/wb/steps.js';
 import { summariesFor } from './change-summary.js';
 import { daxDialog } from '../ui/dax.js';
+import { sessionDocument } from '../core/dax-session.js';
 import { settingsDialog, shortcutsDialog, detailsDialog, changesDialog, confirmDialog, menu, popover } from '../ui/dialogs.js';
 import { Session } from './session.js';
 import { PRESET_ORDER } from '../core/wb/layout-presets.js';
@@ -934,7 +935,7 @@ export class App {
       const result = await workbookDax(next.wb);
       if (this.session !== next || !this.ws || (!result.items.length && !result.notice)) return;
       this.daxButton.textContent = result.items.length ? S.dax.count(result.items.length) : S.dax.title;
-      this.daxButton.onclick = () => daxDialog(file.name, result);
+      this.daxButton.onclick = () => daxDialog(file.name, sessionDocument(result, next, () => this.ws.edited()));
       this.daxButton.hidden = false;
       if (result.items.length && !next.queries.length && !next.modules.length && !document.querySelector('dialog[open]')) this.daxButton.click();
     }
@@ -1035,6 +1036,8 @@ export class App {
     if (s.editCount === 0) return;
     const qn = s.queryEdits.size;
     const mn = s.moduleEdits.size;
+    const cn = s.commandEdits.size;
+    const total = qn + mn + cn;
     const signed = !!(s.wb.vba && s.wb.vba.signed) && mn > 0;
     const refresh = h('input', { type: 'checkbox', id: 'dl-refresh', checked: true });
     const ack = h('input', { type: 'checkbox', id: 'dl-ack' });
@@ -1042,11 +1045,11 @@ export class App {
     const blocked = s.vbaProblems();
     const firstBlocked = blocked.size ? [...blocked][0] : null;
     const structure = (this.ws ? this.ws.structureRows(s.moduleEdits) : []).slice(0, 5);
-    const go = h('button', { class: 'btn btn-primary', type: 'button', disabled: qn + mn === 0 || signed || blocked.size > 0 }, S.download);
+    const go = h('button', { class: 'btn btn-primary', type: 'button', disabled: total === 0 || signed || blocked.size > 0 }, S.download);
     const content = h('div', { class: 'popover-body' },
-      h('p', null, qn + mn === 0 ? S.downloadNone : S.changedSummary(qn, mn)),
-      qn ? h('label', { class: 'check', for: 'dl-refresh' }, refresh, S.refreshOnOpen) : null,
-      qn ? h('p', { class: 'note' }, S.cacheNote) : null,
+      h('p', null, total === 0 ? S.downloadNone : S.changedSummary(qn, mn, cn)),
+      qn || cn ? h('label', { class: 'check', for: 'dl-refresh' }, refresh, S.refreshOnOpen) : null,
+      qn || cn ? h('p', { class: 'note' }, S.cacheNote) : null,
       firstBlocked ? h('p', { class: 'warn', role: 'alert' }, S.vbaBlocked(firstBlocked[0], errorMessage(firstBlocked[1][0].code, firstBlocked[1][0]))) : null,
       structure.length ? h('div', { class: 'note structure-note' }, h('p', null, S.structure.title(structure.length)), h('ul', { class: 'structure-list' }, ...structure.map((p) => h('li', null, `${p.item.name}: ${S.problem[p.code] ? S.problem[p.code](p.args) : p.code}`)))) : null,
       signed ? h('p', { class: 'warn' }, S.signedNote) : null,
@@ -1058,7 +1061,7 @@ export class App {
       } }, S.reviewChanges), go));
     const pop = popover(this.changesSplit, content, null, S.download);
     ack.addEventListener('change', () => {
-      go.disabled = !ack.checked || qn + mn === 0 || blocked.size > 0;
+      go.disabled = !ack.checked || total === 0 || blocked.size > 0;
     });
     go.addEventListener('click', async () => {
       go.disabled = true;
@@ -1078,7 +1081,7 @@ export class App {
         go.disabled = false;
       }
     });
-    (qn + mn === 0 ? content : go).focus && go.focus();
+    (total === 0 ? content : go).focus && go.focus();
   }
 
   async saveWorkbook(bytes) {

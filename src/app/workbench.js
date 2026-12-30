@@ -168,6 +168,10 @@ export class Workbench {
     this.resizer();
   }
 
+  edited() {
+    for (const fn of this.onEditCallbacks) fn();
+  }
+
   onEdit(fn) {
     this.onEditCallbacks.push(fn);
   }
@@ -2261,6 +2265,7 @@ export class Workbench {
   revertAll() {
     const names = [...this.session.queryEdits.keys()].map((name) => ({ type: 'query', name })).concat([...this.session.moduleEdits.keys()].map((name) => ({ type: 'module', name })));
     for (const it of names) this.session.revert(it);
+    this.session.commandEdits.clear();
     for (const it of names) this.markEdited(it);
     if (this.item) {
       this.editor.setText(this.session.textOf(this.item));

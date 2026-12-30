@@ -243,7 +243,7 @@ export function planChanges(ctx, changes) {
   const gutterChars = 5;
   const columns = Math.max(20, Math.floor(geo.usableWidth / u.charW) - gutterChars * 2 - 4);
   const builders = [];
-  const items = [...changes.queries].map(([name, c]) => ({ name, ...c })).concat([...changes.modules].map(([name, c]) => ({ name, ...c })));
+  const items = [...changes.queries].map(([name, c]) => ({ name, ...c })).concat([...changes.modules, ...changes.commands].map(([name, c]) => ({ name, ...c })));
   for (const it of items) {
     const rows = hunkLines(diffLines(it.original, it.current), 3);
     const entries = [];
