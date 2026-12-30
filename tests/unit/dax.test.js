@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readSchema, workbookDax } from '../../src/core/dax.js';
 import { writeSchema } from '../../src/core/dax-write.js';
 import { daxDocument } from '../../src/core/dax-document.js';
+import { writeTemplate } from '../../src/core/dax-template.js';
+import { readZip } from '../../src/core/zip-read.js';
+import { writeZip } from '../../src/core/zip-write.js';
 import { unpackChunks } from '../../src/core/powerpivot.js';
 import { parseXml } from '../../src/core/xml.js';
 
@@ -64,7 +67,7 @@ test('Saving a model keeps UTF-16 and reaches calculated tables', () => {
   assert.deepEqual(out, Buffer.from('\ufeff' + source.replace(', 1)', ', 2)'), 'utf16le'));
 });
 
-test('A DAX document tracks drafts and saves them in turn', () => {
+test('A DAX document tracks drafts and saves them in turn', async () => {
   const bytes = Buffer.from(JSON.stringify({ tables: [{ name: 'T', measures: [{ name: 'M', expression: 'VAR n = 1\r\nRETURN n' }] }] }));
   const items = readSchema(bytes);
   const doc = daxDocument({ items, source: bytes, write: writeSchema });
@@ -78,9 +81,30 @@ test('A DAX document tracks drafts and saves them in turn', () => {
   doc.revert(item);
   assert.equal(doc.invalid, false);
   doc.set(item, 'VAR n = 2\nRETURN n');
-  doc.save();
+  const saving = doc.save();
   doc.set(item, 'VAR n = 3\nRETURN n');
-  assert.equal(readSchema(doc.save())[0].expression, 'VAR n = 3\r\nRETURN n');
+  await saving;
+  assert.equal(doc.changes, 1);
+  assert.equal(readSchema(await doc.save())[0].expression, 'VAR n = 3\r\nRETURN n');
+  assert.equal(doc.changes, 0);
   assert.equal(items[0].expression, 'VAR n = 1\r\nRETURN n');
   assert.equal(daxDocument({ items }).editable, false);
+});
+
+test('Saving a template rewrites the schema and drops the security bindings', async () => {
+  const schema = JSON.stringify({ model: { tables: [{ name: 'T', measures: [{ name: 'M', expression: '1' }] }] } });
+  const types = '\ufeff<?xml version="1.0" encoding="utf-8"?><Types><Default Extension="json" ContentType="" /><Override PartName="/DataModelSchema" ContentType="" /><Override PartName="/SecurityBindings" ContentType="" /></Types>';
+  const bytes = await writeZip([
+    { name: '[Content_Types].xml', data: Buffer.from(types) },
+    { name: 'DataModelSchema', data: Buffer.from(schema, 'utf16le') },
+    { name: 'Report/Layout', data: Buffer.from('layout '.repeat(50), 'utf16le') },
+    { name: 'SecurityBindings', data: Buffer.from([1, 2, 3]) }
+  ]);
+  const [item] = readSchema(Buffer.from(schema, 'utf16le'));
+  const before = readZip(bytes);
+  const after = readZip(await writeTemplate(bytes, [{ path: item.path, expression: '2' }]));
+  assert.deepEqual(after.entries.map(entry => entry.name), ['[Content_Types].xml', 'DataModelSchema', 'Report/Layout']);
+  assert.equal(Buffer.from(await after.get('[Content_Types].xml').read()).toString('utf8'), types.replace('<Override PartName="/SecurityBindings" ContentType="" />', ''));
+  assert.deepEqual(Buffer.from(await after.get('DataModelSchema').read()), Buffer.from(schema.replace('"1"', '"2"'), 'utf16le'));
+  assert.deepEqual(Buffer.from(after.get('Report/Layout').rawCompressed()), Buffer.from(before.get('Report/Layout').rawCompressed()));
 });

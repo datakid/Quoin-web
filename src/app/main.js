@@ -849,7 +849,7 @@ export class App {
     if (/\.(pbit|bim|pbix)$/i.test(file.name)) {
       try {
         const { powerBi } = await import('../core/dax.js');
-        daxDialog(file.name, await powerBi(file), (bytes, name) => saveBytes(bytes, name, 'application/json'));
+        daxDialog(file.name, await powerBi(file), (bytes, name) => saveBytes(bytes, name, /\.bim$/i.test(name) ? 'application/json' : undefined));
       } catch {
         this.refuse(S.dax.invalid);
       }

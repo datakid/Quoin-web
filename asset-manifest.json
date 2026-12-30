@@ -1,5 +1,5 @@
 {
-  "version": "e50e165c43f33432",
+  "version": "087ed868631d19e7",
   "files": [
     "./",
     "index.html",
@@ -73,6 +73,7 @@
     "src/core/cp437.js",
     "src/core/crc32.js",
     "src/core/dax-document.js",
+    "src/core/dax-template.js",
     "src/core/dax-text.js",
     "src/core/dax-write.js",
     "src/core/dax.js",

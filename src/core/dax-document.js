@@ -24,10 +24,13 @@ export function daxDocument({ items, notice, source, write }) {
     revert(item) {
       drafts.delete(item);
     },
-    save() {
-      current = write(current, [...drafts].map(([item, expression]) => ({ path: item.path, expression })));
-      for (const [item, expression] of drafts) item.expression = expression.trim();
-      drafts.clear();
+    async save() {
+      const saving = [...drafts];
+      current = await write(current, saving.map(([item, expression]) => ({ path: item.path, expression })));
+      for (const [item, expression] of saving) {
+        item.expression = expression.trim();
+        if (drafts.get(item) === expression) drafts.delete(item);
+      }
       return current;
     }
   };

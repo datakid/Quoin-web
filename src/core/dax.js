@@ -2,6 +2,7 @@ import { readZip } from './zip-read.js';
 import { powerPivot } from './powerpivot.js';
 import { decodeSchema } from './dax-text.js';
 import { writeSchema } from './dax-write.js';
+import { writeTemplate } from './dax-template.js';
 
 const schemaLimit = 32 * 1024 * 1024;
 
@@ -49,7 +50,8 @@ export async function powerBi(file) {
   const schema = zip.get('DataModelSchema');
   if (!schema && zip.has('DataModel')) return { items: [], notice: 'binary' };
   if (!schema || schema.uncompressedSize > schemaLimit) throw new Error('Missing schema');
-  return { items: readSchema(await schema.read()) };
+  const items = readSchema(await schema.read());
+  return /\.pbit$/i.test(file.name) ? { items, source: bytes, write: writeTemplate } : { items };
 }
 
 export async function workbookDax(wb) {

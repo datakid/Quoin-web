@@ -20,10 +20,11 @@ export function daxDialog(filename, model, save) {
   const saveButton = h('button', { type: 'button', class: 'btn btn-primary', disabled: true }, labels.save);
   let current;
   let currentButton;
+  let saving = false;
   const leave = event => { event.preventDefault(); event.returnValue = ''; };
   const sync = () => {
     revert.disabled = !current || !doc.changed(current);
-    saveButton.disabled = !doc.changes || doc.invalid;
+    saveButton.disabled = saving || !doc.changes || doc.invalid;
     status.textContent = doc.invalid ? labels.empty : '';
     currentButton?.classList.toggle('dax-edited', Boolean(current && doc.changed(current)));
     if (doc.changes) window.addEventListener('beforeunload', leave);
@@ -38,18 +39,19 @@ export function daxDialog(filename, model, save) {
     code.value = doc.text(current);
     sync();
   };
-  saveButton.onclick = () => {
-    let bytes;
-    try {
-      bytes = doc.save();
-    } catch {
-      status.textContent = labels.saveFailed;
-      return;
-    }
-    save(bytes, filename);
-    for (const button of list.children) button.classList.remove('dax-edited');
+  saveButton.onclick = async () => {
+    saving = true;
     sync();
-    status.textContent = labels.saved;
+    let outcome = labels.saved;
+    try {
+      save(await doc.save(), filename);
+      for (const button of list.children) button.classList.remove('dax-edited');
+    } catch {
+      outcome = labels.saveFailed;
+    }
+    saving = false;
+    sync();
+    status.textContent = outcome;
   };
   const dialog = h('dialog', { class: 'dax-dialog', 'aria-labelledby': 'dax-title' },
     h('h2', { id: 'dax-title' }, labels.title, ' · ', filename),
