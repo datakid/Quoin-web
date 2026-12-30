@@ -51,7 +51,3 @@ How editing is split:
 ## 5. Recipes
 
 - Build a recipe with a form instead of writing JSON, then save it as the same file format.
-
-## 6. Repo upkeep
-
-- Fold `styles/workbench.css` into the stylesheets it overrides, so each rule lives in one place.

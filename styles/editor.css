@@ -8,6 +8,33 @@
   overflow: hidden;
 }
 
+.rail,
+.inspector,
+.item-head,
+.editor-wrap,
+.runbar,
+.result-panel,
+.main > .pane-rail {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.main > .pane-rail {
+  margin-top: var(--seam);
+  padding: 0;
+}
+
+.runbar {
+  min-height: var(--h-pane-head);
+  margin-top: var(--seam);
+  padding: 0 var(--s-2) 0 var(--s-4);
+}
+
+.item-head {
+  min-height: var(--h-bar-sm);
+  border-bottom: 1px solid var(--line);
+}
+
 .gutter {
   background: transparent;
   color: var(--ink-3);
@@ -20,6 +47,7 @@
   user-select: none;
   min-width: var(--s-7);
   white-space: pre;
+  border-inline-end: 1px solid var(--line);
 }
 
 .gutter .gutter-err {
@@ -82,8 +110,8 @@
 .editor-wrap:focus-within .gutter .is-caret {
   color: var(--celadon-ink);
   font-weight: 600;
-  border-radius: var(--r-md);
   background: var(--celadon-soft);
+  border-radius: 0;
 }
 
 .editor-wrap:focus-within .gutter .is-caret:is(.gutter-err, .gutter-mark) {
@@ -210,6 +238,13 @@
   background: var(--slate-soft);
 }
 
+.menu-item:focus-visible,
+.palette-row.is-active,
+.choice-option.is-active,
+.ac-row.is-active {
+  background: var(--celadon-soft);
+}
+
 .ac-text {
   flex: 1;
   min-width: 0;
@@ -225,6 +260,11 @@
   background: none;
   color: var(--slate-ink);
   font-weight: 700;
+}
+
+.palette-text mark,
+.ac-row mark {
+  color: var(--celadon-ink);
 }
 
 .ac-detail,

@@ -80,6 +80,14 @@
   background: var(--surface);
 }
 
+.editor-wrap,
+.grid,
+.grid-hcell,
+.grid-head,
+.grid-index {
+  background: var(--paper);
+}
+
 .grid-cell.num {
   text-align: right;
 }
