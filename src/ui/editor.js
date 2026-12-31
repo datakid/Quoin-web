@@ -375,9 +375,13 @@ export class Editor {
     const i = lineIndex(this.offsets, at);
     const row = i < 0 ? null : this.gutterInner.children[i - this.firstLine];
     if (this.caretRow === row) return;
+    const line = i < 0 ? null : this.code.children[i - this.firstLine];
     this.caretRow?.classList.remove('is-caret');
+    this.caretLine?.classList.remove('is-caret');
     row?.classList.add('is-caret');
+    line?.classList.add('is-caret');
     this.caretRow = row;
+    this.caretLine = line;
   }
 
   updateBracket(repaint = true) {
@@ -454,8 +458,7 @@ export class Editor {
     this.firstLine = first;
     this.markCaret();
     this.gutterInner.style.transform = `translateY(${first * this.lineHeight - top}px)`;
-    const width = Math.max(2, String(total).length + 2);
-    this.gutter.style.minWidth = `${width}ch`;
+    this.gutter.style.setProperty('--digits', String(Math.max(2, String(total).length)));
   }
 
   positionAt(ev) {

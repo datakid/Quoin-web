@@ -62,8 +62,8 @@
   margin: 0;
   height: 100%;
   padding: 0 var(--h-ctl) 0 var(--s-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
   background: var(--raised);
   color: var(--ink);
   font: inherit;
@@ -136,7 +136,7 @@
   font-weight: 600;
 }
 
-.set-file:has(.set-file-open[aria-current="true"]) {
+.set-list .set-file:has(.set-file-open[aria-current="true"]) {
   background: var(--celadon-soft);
 }
 
@@ -167,8 +167,13 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 var(--s-2);
   align-items: start;
-  padding: var(--s-2) var(--s-2);
-  border-radius: var(--r-1);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-2);
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.set-file:hover {
+  background: var(--hover);
 }
 
 .matrix-filter {
@@ -231,26 +236,26 @@
 .set-file[data-badge="ready"] .set-badge {
   background: var(--celadon-soft);
   color: var(--celadon-ink);
-  border-color: var(--celadon-edge);
+  border-color: transparent;
 }
 
 .set-file[data-badge="edited"] .set-badge {
   background: var(--slate-soft);
   color: var(--slate-ink);
-  border-color: var(--slate);
+  border-color: transparent;
 }
 
 .set-file[data-badge="skipped"] .set-badge,
 .set-file[data-badge="refused"] .set-badge {
   background: var(--ochre-soft);
   color: var(--ochre-ink);
-  border-color: var(--ochre);
+  border-color: transparent;
 }
 
 .set-file[data-badge="failed"] .set-badge {
   background: var(--madder-soft);
   color: var(--madder-ink);
-  border-color: var(--madder);
+  border-color: transparent;
 }
 
 .set-empty {
@@ -309,8 +314,8 @@
 .set-bar {
   width: 200px;
   max-width: 40%;
-  height: 8px;
-  border: 1px solid var(--line-strong);
+  height: 6px;
+  border: 0;
   border-radius: var(--r-pill);
   background: var(--track);
   overflow: hidden;
@@ -456,8 +461,8 @@
   font-size: var(--t-sm);
   padding: 0 var(--s-3);
   min-height: var(--h-ctl);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
   background: var(--raised);
   color: var(--ink);
   cursor: pointer;

@@ -19,7 +19,7 @@ Quoin opens an Excel `.xlsx` or `.xlsm` file in your browser and shows its Power
 - Shows file details: format, size, number of queries, modules, sheets and tables.
 
 **Edit**
-- A code editor for M and VBA with line numbers, syntax highlighting and find (next, previous, match case). A slim focus rail and highlighted line number track the caret. Step inspection reuses the prepared section for queries without a top-level `let`.
+- A code editor for M and VBA with line numbers, syntax highlighting and find (next, previous, match case). A soft band across the active line, with a marker at the gutter edge, tracks the caret. Step inspection reuses the prepared section for queries without a top-level `let`.
 - Marks edited items, lets you revert each one or everything at once (after a confirmation that names the count), and warns before you leave or open another file with unsaved edits.
 - Download stays disabled until something is edited, then shows the number of changes. *Review changes* lists each changed query or macro as a unified diff.
 - Blocks a download whose macro text cannot be saved (a character outside the project's code page, a line over 1,023 characters, a typed `Attribute` line) and says which line and why.

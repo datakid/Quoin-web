@@ -271,6 +271,7 @@ export class Workbench {
     this.barProblems = h('button', { class: 'bar-problems', type: 'button', hidden: true, onclick: () => this.openProblems() }, S.problems.count(0));
     this.segmented = h('div', { class: 'segmented bottombar', role: 'group', 'aria-label': S.pane }, this.railToggle, this.codeBtn, this.stepsBtn, this.resultBtn, this.barProblems);
     this.main.append(this.head, this.info, this.groupsEl, this.runbar, this.resultPanel);
+    new ResizeObserver(() => this.main.style.setProperty('--head-w', `${Math.ceil(this.head.getBoundingClientRect().width)}px`)).observe(this.head);
     this.root.append(this.segmented);
     this.grid = new Grid(this.resultBody, { onDrill: (v, label) => this.drill(v, label), onError: (v, anchor) => this.showErrorCell(v, anchor) });
     this.grid.onNotice = (t) => this.status.set({ note: t });

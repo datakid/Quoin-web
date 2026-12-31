@@ -212,7 +212,7 @@ export class Grid {
         chars = Math.max(chars, Math.min(d.text.length, 40));
       }
     }
-    return Math.max(80, Math.min(col.maxWidth || 320, Math.round(chars * 8.2 + 24)));
+    return Math.max(80, Math.min(col.maxWidth || 320, Math.round(chars * 8.8 + 28)));
   }
 
   rowAt(visual) {

@@ -93,8 +93,8 @@
   --print-paper: #FFFFFF;
   --print-ink: #000000;
   --print-rule: #6B6B6B;
-  --shadow-pane: 0 1px 2px rgb(16 24 20 / .05), 0 0 0 1px rgb(16 24 20 / .03);
-  --shadow-overlay: 0 1px 0 rgb(0 0 0 / .04), 0 12px 32px rgb(16 24 20 / .14);
+  --shadow-pane: 0 1px 2px rgb(16 24 20 / .06), 0 4px 12px rgb(16 24 20 / .04);
+  --shadow-overlay: 0 2px 6px rgb(16 24 20 / .06), 0 16px 40px rgb(16 24 20 / .16);
   --scrim-opacity: .32;
   color-scheme: light;
 
@@ -110,40 +110,41 @@
   --r-1: 4px;
   --r-2: 6px;
   --r-3: 8px;
-  --r-4: 10px;
+  --r-4: 12px;
   --r-pill: 999px;
 
-  --h-bar: 52px;
+  --h-bar: 56px;
   --h-bar-sm: 48px;
   --w-collapsed: 32px;
   --h-pane-head: 40px;
+  --h-tab: 40px;
   --h-ctl: 32px;
   --h-ctl-sm: 28px;
   --h-row: 32px;
   --h-row-sm: 28px;
-  --h-grid-row: 30px;
+  --h-grid-row: 32px;
   --h-grid-row-sm: 26px;
-  --h-grid-head: 40px;
+  --h-grid-head: 48px;
   --gutter: 8px;
 
   --font-ui: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-code: "Commit Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --t-2xs: 0.65625rem;
-  --t-2xs-lh: 0.9rem;
-  --t-xs: 0.6875rem;
-  --t-xs-lh: 1rem;
-  --t-sm: 0.75rem;
-  --t-sm-lh: 1.125rem;
-  --t-md: 0.84375rem;
-  --t-md-lh: 1.27rem;
+  --t-2xs: 0.6875rem;
+  --t-2xs-lh: 1rem;
+  --t-xs: 0.75rem;
+  --t-xs-lh: 1.0625rem;
+  --t-sm: 0.8125rem;
+  --t-sm-lh: 1.1875rem;
+  --t-md: 0.875rem;
+  --t-md-lh: 1.3125rem;
   --t-lg: 1rem;
   --t-lg-lh: 1.35rem;
   --t-xl: 1.3125rem;
   --t-xl-lh: 1.64rem;
   --t-hero: 2.625rem;
   --t-hero-lh: 2.75rem;
-  --t-code: 0.8125rem;
-  --t-code-lh: 1.375rem;
+  --t-code: 0.875rem;
+  --t-code-lh: 1.5rem;
 
   --ease: cubic-bezier(.2, .7, .2, 1);
   --dur-1: 90ms;

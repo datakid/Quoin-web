@@ -15,6 +15,7 @@
 
 .grid-sizer {
   position: relative;
+  min-width: 100%;
 }
 
 .grid-head {
@@ -22,8 +23,9 @@
   top: 0;
   z-index: 2;
   display: flex;
+  min-width: 100%;
   background: var(--surface);
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
   font-family: var(--font-ui);
 }
 
@@ -45,8 +47,8 @@
   height: var(--h-grid-row);
   line-height: var(--h-grid-row);
   padding: 0 var(--s-3);
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-right: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -81,10 +83,7 @@
 }
 
 .editor-wrap,
-.grid,
-.grid-hcell,
-.grid-head,
-.grid-index {
+.grid {
   background: var(--paper);
 }
 

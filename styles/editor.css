@@ -42,18 +42,22 @@
   font-size: var(--t-code);
   line-height: var(--t-code-lh);
   text-align: right;
-  padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4);
+  padding: var(--s-4) 0;
   overflow: hidden;
   user-select: none;
-  min-width: var(--s-7);
+  min-width: calc((var(--digits, 2) + 2) * 1ch + var(--s-3) + var(--s-4));
   white-space: pre;
-  border-inline-end: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.gutter [data-line] {
+  padding-inline: var(--s-3) var(--s-4);
 }
 
 .gutter .gutter-err {
   color: var(--madder-ink);
-  font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--madder);
+  font-weight: 500;
+  box-shadow: inset 3px 0 0 var(--madder);
 }
 
 .code-area {
@@ -66,8 +70,10 @@
 .code-area textarea {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  padding: var(--s-3) var(--s-4);
+  padding: var(--s-4) var(--s-4) var(--s-4) var(--s-2);
   border: 0;
   font-family: var(--font-code);
   font-size: var(--t-code);
@@ -91,7 +97,7 @@
 .code-area textarea {
   background: transparent;
   color: transparent;
-  caret-color: var(--ink);
+  caret-color: var(--celadon-ink);
   resize: none;
   outline: none;
 }
@@ -102,16 +108,26 @@
 }
 
 .code-area textarea:focus-visible {
-  outline: 2px solid var(--slate);
-  outline-offset: -2px;
-  box-shadow: inset 2px 0 var(--celadon-ink);
+  outline: none;
+}
+
+.code-area .ln {
+  position: relative;
+}
+
+.editor-wrap:focus-within .ln.is-caret::before {
+  content: "";
+  position: absolute;
+  inset: 0 -9999px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--celadon-soft) 50%, transparent);
 }
 
 .editor-wrap:focus-within .gutter .is-caret {
   color: var(--celadon-ink);
-  font-weight: 600;
-  background: var(--celadon-soft);
-  border-radius: 0;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--celadon-soft) 50%, transparent);
+  box-shadow: inset 3px 0 0 var(--celadon-mark);
 }
 
 .editor-wrap:focus-within .gutter .is-caret:is(.gutter-err, .gutter-mark) {
@@ -138,7 +154,7 @@
 
 .tok-kw {
   color: var(--syn-kw);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .tok-fn {
@@ -204,9 +220,9 @@
 .findbar input[type="text"] {
   min-height: var(--h-ctl);
   padding: 0 var(--s-2);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--sunk);
+  background: var(--paper);
 }
 
 .autocomplete {
@@ -320,18 +336,17 @@
 
 .gutter .gutter-mark {
   color: var(--madder-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .gutter .gutter-step {
-  color: var(--slate-ink);
-  box-shadow: inset 1px 0 var(--slate);
+  color: var(--ink-2);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--slate) 35%, transparent);
   cursor: pointer;
 }
 
-.gutter .gutter-step-start {
-  box-shadow: inset 2px 0 var(--slate);
-  font-weight: 600;
+.gutter .gutter-step:hover {
+  color: var(--slate-ink);
 }
 
 .tooltip.editor-diagnostic {
