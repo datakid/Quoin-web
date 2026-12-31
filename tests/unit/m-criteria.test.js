@@ -40,7 +40,16 @@ const cases = [
   ['#table({"A"}, {{1}})[[A],[Z]]?', T(['A', 'Z'], [[1, null]])],
   ['Table.RowCount(Table.Join(#table({"A"}, {{"a"}}), "A", #table({"B"}, {{"A"}}), "B", JoinKind.Inner, null, Comparer.OrdinalIgnoreCase))', 1],
   ['Table.RowCount(Table.Join(#table({"A"}, {{"a"}}), "A", #table({"B"}, {{"A"}}), "B", JoinKind.Inner))', 0],
-  ['Table.RowCount(Table.ExpandTableColumn(Table.NestedJoin(#table({"A","C"}, {{"a",1}}), {"A","C"}, #table({"B","D"}, {{"A",1}}), {"B","D"}, "N", JoinKind.Inner, Comparer.OrdinalIgnoreCase), "N", {"B"}))', 1]
+  ['Table.RowCount(Table.ExpandTableColumn(Table.NestedJoin(#table({"A","C"}, {{"a",1}}), {"A","C"}, #table({"B","D"}, {{"A",1}}), {"B","D"}, "N", JoinKind.Inner, Comparer.OrdinalIgnoreCase), "N", {"B"}))', 1],
+  ['Table.Contains(#table({"A","B"}, {{1,2}}), [A=1,B=9], "A")', true],
+  ['Table.Contains(#table({"A","B"}, {{1,2}}), [A=1,B=9], {"A"})', true],
+  ['Table.Contains(#table({"A","B"}, {{1,2}}), [A=1,B=9])', false],
+  ['Table.RemoveMatchingRows(#table({"A","B"}, {{1,2},{3,4},{1,5}}), {[A=1,B=9]}, "A")', T(['A', 'B'], [[3, 4]])],
+  ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=1], Occurrence.First)', 0],
+  ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=1], Occurrence.Last)', 2],
+  ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=1], Occurrence.All)', [0, 2]],
+  ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=9], Occurrence.All)', []],
+  ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=3,B=9], null, "A")', 1]
 ];
 
 for (const [expr, expected] of cases) test(`criteria: ${expr}`, () => assert.deepEqual(evalM(expr), expected));

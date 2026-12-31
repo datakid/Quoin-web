@@ -497,7 +497,7 @@ export const M_NAMES = [
   { name: 'Table.Contains', kind: 'function', category: 'Table', status: 'full', params: ['table', 'row', 'equationCriteria'], optional: ['equationCriteria'] },
   { name: 'Table.MatchesAnyRows', kind: 'function', category: 'Table', status: 'full', params: ['table', 'condition'], optional: [] },
   { name: 'Table.MatchesAllRows', kind: 'function', category: 'Table', status: 'full', params: ['table', 'condition'], optional: [] },
-  { name: 'Table.PositionOf', kind: 'function', category: 'Table', status: 'full', params: ['table', 'row', 'occurrence'], optional: ['occurrence'] },
+  { name: 'Table.PositionOf', kind: 'function', category: 'Table', status: 'full', params: ['table', 'row', 'occurrence', 'equationCriteria'], optional: ['occurrence', 'equationCriteria'] },
   { name: 'Table.FirstValue', kind: 'function', category: 'Table', status: 'full', params: ['table', 'default'], optional: ['default'] },
   { name: 'Table.SingleRow', kind: 'function', category: 'Table', status: 'full', params: ['table'], optional: [] },
   { name: 'Table.Group', kind: 'function', category: 'Table', status: 'full', params: ['table', 'key', 'aggregatedColumns', 'groupKind', 'comparer'], optional: ['groupKind', 'comparer'] },

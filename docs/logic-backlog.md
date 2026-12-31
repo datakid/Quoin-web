@@ -13,20 +13,6 @@ Small tasks found while checking the M engine against what the README says. Each
 
 Helpers that already exist: `sameBy(criteria)` in `library/list.js` turns optional criteria into an equality function. `keyOfComparer(comparer)` in `library/table.js` returns a key function, or `null` when the comparer has to be called for each pair.
 
-## 1. Joins ignore the key comparer
-
-- **Where:** `src/core/m/library/table.js`, `joinIndex`, `Table.NestedJoin`, `Table.Join`.
-- **Problem:** `keyComparer` is accepted and never used, so a case-insensitive join silently misses rows.
-- **Do:** pass the comparer to `joinIndex` and give `keyOfComparer(comparer)` to the three `rowKey` calls. When it returns `null`, throw an `expressionError` that names the function and says this comparer is not supported in joins.
-- **Test:** an inner `Table.Join` of keys `"a"` and `"A"` with `Comparer.OrdinalIgnoreCase` returns 1 row, and 0 rows without it.
-
-## 2. Row matching ignores its criteria
-
-- **Where:** `src/core/m/library/table.js`, `Table.Contains`, `Table.RemoveMatchingRows`, `Table.PositionOf`.
-- **Problem:** the first two ignore `equationCriteria`. `Table.PositionOf` ignores `occurrence`.
-- **Do:** support a column name or a list of names as criteria: compare only those columns. Support `Occurrence.Last` and `Occurrence.All` the way `List.PositionOf` does.
-- **Test:** `Table.Contains(#table({"A","B"}, {{1,2}}), [A=1,B=9], "A")` is `true`.
-
 ## 3. MissingField.UseNull is treated as Ignore
 
 - **Where:** `src/core/m/library/table.js`, `Table.TransformColumns`, `Table.RenameColumns`.

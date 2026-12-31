@@ -427,10 +427,19 @@ def('Table.Range', ['table', 'offset', '?count'], (t, o, n) => {
 });
 def('Table.Max', ['table', 'comparisonCriteria', '?default'], (t, crit, d) => extremeRow(t, crit, d, 1));
 def('Table.Min', ['table', 'comparisonCriteria', '?default'], (t, crit, d) => extremeRow(t, crit, d, -1));
-def('Table.Contains', ['table', 'row', '?equationCriteria'], (t, row) => {
+function criteriaNames(criteria) {
+  const names = typeof criteria === 'string' ? [criteria] : criteria instanceof MList ? criteria.toArray() : [];
+  return names.length && names.every((n) => typeof n === 'string') ? names : null;
+}
+function rowMatcher(t, row, criteria) {
   asTable(t);
   asRecord(row);
-  for (let r = 0; r < t.rowCount; r++) if (row.names.every((n) => valuesEqual(t.cols[colIndex(t, n)][r], row.get(n)))) return true;
+  const names = criteriaNames(criteria) || row.names;
+  return (r) => names.every((n) => valuesEqual(t.cols[colIndex(t, n)][r], row.get(n)));
+}
+def('Table.Contains', ['table', 'row', '?equationCriteria'], (t, row, criteria) => {
+  const same = rowMatcher(t, row, criteria);
+  for (let r = 0; r < t.rowCount; r++) if (same(r)) return true;
   return false;
 });
 def('Table.MatchesAnyRows', ['table', 'condition'], (t, f) => {
@@ -441,9 +450,14 @@ def('Table.MatchesAllRows', ['table', 'condition'], (t, f) => {
   for (let r = 0; r < asTable(t).rowCount; r++) if (f.invoke([t.rowRecord(r)]) !== true) return false;
   return true;
 });
-def('Table.PositionOf', ['table', 'row', '?occurrence'], (t, row) => {
-  for (let r = 0; r < asTable(t).rowCount; r++) if (row.names.every((n) => valuesEqual(t.cols[colIndex(t, n)][r], row.get(n)))) return r;
-  return -1;
+def('Table.PositionOf', ['table', 'row', '?occurrence', '?equationCriteria'], (t, row, occurrence, criteria) => {
+  const same = rowMatcher(t, row, criteria);
+  const hits = [];
+  for (let r = 0; r < t.rowCount; r++) if (same(r)) hits.push(r);
+  const mode = occurrence ?? 0;
+  if (mode === 2) return listOf(hits);
+  if (!hits.length) return -1;
+  return mode === 1 ? hits[hits.length - 1] : hits[0];
 });
 def('Table.FirstValue', ['table', '?default'], (t, d) => (asTable(t).rowCount && t.columns.length ? cell(t.cols[0][0]) : d === undefined ? null : d));
 def('Table.SingleRow', ['table'], (t) => {
@@ -880,13 +894,14 @@ def('Table.InsertRows', ['table', 'offset', 'rows'], (t, o, rows) => {
   base.splice(o, 0, ...ins);
   return rowsToTable(t.columns, t.types, base);
 });
-def('Table.RemoveMatchingRows', ['table', 'rows', '?equationCriteria'], (t, rows) => {
+def('Table.RemoveMatchingRows', ['table', 'rows', '?equationCriteria'], (t, rows, criteria) => {
   asTable(t);
   const recs = asList(rows).toArray();
+  const names = criteriaNames(criteria);
   const keep = [];
   for (let r = 0; r < t.rowCount; r++) {
     const rec = t.rowRecord(r);
-    if (!recs.some((x) => x.names.every((n) => valuesEqual(rec.getOr(n, null), x.get(n))))) keep.push(r);
+    if (!recs.some((x) => (names || x.names).every((n) => valuesEqual(names ? t.cols[colIndex(t, n)][r] : rec.getOr(n, null), x.get(n))))) keep.push(r);
   }
   return takeRows(t, keep);
 });
