@@ -507,7 +507,9 @@ function rowKey(t, idx, r, keyOf = valueKey) {
   return JSON.stringify(idx.map((i) => keyOf(t.cols[i][r])));
 }
 
-function joinIndex(t1, k1, t2, k2, jk) {
+function joinIndex(name, t1, k1, t2, k2, jk, comparer) {
+  const keyOf = keyOfComparer(comparer);
+  if (!keyOf) throw expressionError(`${name} does not support this comparer in joins.`);
   const right = jk === 2 || jk === 5;
   const [probe, build] = right ? [t2, t1] : [t1, t2];
   const keys = keyIndex(probe, right ? k2 : k1);
@@ -517,7 +519,7 @@ function joinIndex(t1, k1, t2, k2, jk) {
   const anti = jk === 4 || jk === 5;
   for (let i = 0; i < build.rowCount; i++) {
     tick();
-    const key = rowKey(build, other, i);
+    const key = rowKey(build, other, i, keyOf);
     const bucket = map.get(key);
     if (!bucket) map.set(key, [i]);
     else if (!anti) bucket.push(i);
@@ -525,7 +527,7 @@ function joinIndex(t1, k1, t2, k2, jk) {
   const matched = new Set();
   const hits = (i) => {
     tick();
-    const bucket = map.get(rowKey(probe, keys, i));
+    const bucket = map.get(rowKey(probe, keys, i, keyOf));
     if (bucket && jk === 3) matched.add(bucket);
     return bucket;
   };
@@ -533,17 +535,17 @@ function joinIndex(t1, k1, t2, k2, jk) {
     if (jk !== 3) return;
     for (let i = 0; i < build.rowCount; i++) {
       tick();
-      if (!matched.has(map.get(rowKey(build, other, i)))) emit(i);
+      if (!matched.has(map.get(rowKey(build, other, i, keyOf)))) emit(i);
     }
   }
   return { right, probe, hits, unmatched, anti };
 }
 
-def('Table.NestedJoin', ['table1', 'key1', 'table2', 'key2', 'newColumnName', '?joinKind', '?keyComparer'], (t1, k1, t2, k2, name, kind) => {
+def('Table.NestedJoin', ['table1', 'key1', 'table2', 'key2', 'newColumnName', '?joinKind', '?keyComparer'], (t1, k1, t2, k2, name, kind, comparer) => {
   asTable(t1);
   asTable(t2);
   const jk = kind ?? 1;
-  const { right, probe, hits, unmatched, anti } = joinIndex(t1, k1, t2, k2, jk);
+  const { right, probe, hits, unmatched, anti } = joinIndex('Table.NestedJoin', t1, k1, t2, k2, jk, comparer);
   const cols = t1.cols.map(() => []);
   const nested = [];
   const emit = (i, table) => {
@@ -571,13 +573,13 @@ def('Table.NestedJoin', ['table1', 'key1', 'table2', 'key2', 'newColumnName', '?
   return mk([...t1.columns, name], [...t1.types, T.table], [...cols, nested], nested.length);
 });
 
-def('Table.Join', ['table1', 'key1', 'table2', 'key2', '?joinKind', '?joinAlgorithm', '?keyComparer'], (t1, k1, t2, k2, kind) => {
+def('Table.Join', ['table1', 'key1', 'table2', 'key2', '?joinKind', '?joinAlgorithm', '?keyComparer'], (t1, k1, t2, k2, kind, algorithm, comparer) => {
   asTable(t1);
   asTable(t2);
   const jk = kind ?? 0;
   const dup = t2.columns.find((c) => t1.columns.includes(c));
   if (dup) throw expressionError(`The column '${dup}' of the table was already found. Rename it or use Table.NestedJoin.`, dup);
-  const { right, probe, hits, unmatched, anti } = joinIndex(t1, k1, t2, k2, jk);
+  const { right, probe, hits, unmatched, anti } = joinIndex('Table.Join', t1, k1, t2, k2, jk, comparer);
   const names = [...t1.columns, ...t2.columns];
   const types = [...t1.types, ...t2.types];
   const cols = names.map(() => []);

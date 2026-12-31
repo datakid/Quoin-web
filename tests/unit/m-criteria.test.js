@@ -37,7 +37,10 @@ const cases = [
   ['List.Distinct({{"a|sb"},{"a","b"}})', [['a|sb'], ['a', 'b']]],
   ['List.Count(List.Distinct({[a=1,b=2],[b=2,a=1]}))', 1],
   ['[a=1][[a],[z]]?', { a: 1, z: null }],
-  ['#table({"A"}, {{1}})[[A],[Z]]?', T(['A', 'Z'], [[1, null]])]
+  ['#table({"A"}, {{1}})[[A],[Z]]?', T(['A', 'Z'], [[1, null]])],
+  ['Table.RowCount(Table.Join(#table({"A"}, {{"a"}}), "A", #table({"B"}, {{"A"}}), "B", JoinKind.Inner, null, Comparer.OrdinalIgnoreCase))', 1],
+  ['Table.RowCount(Table.Join(#table({"A"}, {{"a"}}), "A", #table({"B"}, {{"A"}}), "B", JoinKind.Inner))', 0],
+  ['Table.RowCount(Table.ExpandTableColumn(Table.NestedJoin(#table({"A","C"}, {{"a",1}}), {"A","C"}, #table({"B","D"}, {{"A",1}}), {"B","D"}, "N", JoinKind.Inner, Comparer.OrdinalIgnoreCase), "N", {"B"}))', 1]
 ];
 
 for (const [expr, expected] of cases) test(`criteria: ${expr}`, () => assert.deepEqual(evalM(expr), expected));
@@ -55,4 +58,8 @@ for (const names of [['Clock', 'Report', 'Plain'], ['Report', 'Clock', 'Plain']]
     assert.equal(seen.Plain.compare.matches, true);
     assert.deepEqual(seen.Plain.flags, []);
   });
+}
+
+for (const name of ['Table.Join(#table({"A"}, {{"a"}}), "A", #table({"B"}, {{"a"}}), "B", null, null, (x, y) => true)', 'Table.NestedJoin(#table({"A"}, {{"a"}}), "A", #table({"B"}, {{"a"}}), "B", "N", null, (x, y) => true)']) {
+  test(`criteria: ${name} refuses the comparer`, () => assert.equal(evalM(name).message, `${name.slice(0, name.indexOf('('))} does not support this comparer in joins.`));
 }
