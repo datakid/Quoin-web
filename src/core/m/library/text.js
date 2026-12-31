@@ -129,13 +129,16 @@ def('Text.AfterDelimiter', ['text', 'delimiter', '?index'], (s, d, idx) => delim
 def('Text.BeforeDelimiter', ['text', 'delimiter', '?index'], (s, d, idx) => delim(s, d, idx, 'before'));
 def('Text.BetweenDelimiters', ['text', 'startDelimiter', 'endDelimiter', '?startIndex', '?endIndex'], (s, a, b, si, ei) => {
   if (t(s) === null) return null;
-  const after = delim(s, a, si, 'after');
-  if (after === null) return null;
-  return delim(after, b, ei, 'before');
+  const start = locate(s, a, si);
+  if (start < 0) return '';
+  const rest = s.slice(start + a.length);
+  const end = locate(rest, b, ei);
+  if (end < 0) throw expressionError('The specified delimiter was not found in the text.', b);
+  return rest.slice(0, end);
 });
 
-function delim(s, d, idx, side) {
-  if (t(s) === null) return null;
+function locate(s, d, idx) {
+  if (d === '') return 0;
   let n = 0;
   let fromEnd = false;
   if (idx instanceof MList) {
@@ -143,14 +146,14 @@ function delim(s, d, idx, side) {
     fromEnd = idx.at(1) === 1;
   } else if (typeof idx === 'number') n = idx;
   const pos = findPositions(s, d);
-  if (d === '') return side === 'after' ? s : '';
-  let at;
-  if (fromEnd) at = pos[pos.length - 1 - n];
-  else at = pos[n];
-  if (at === undefined) {
-    if (pos.length === 0 && n === 0 && false) return null;
-    throw expressionError('The specified delimiter was not found in the text.', d);
-  }
+  const at = fromEnd ? pos[pos.length - 1 - n] : pos[n];
+  return at === undefined ? -1 : at;
+}
+
+function delim(s, d, idx, side) {
+  if (t(s) === null) return null;
+  const at = locate(s, d, idx);
+  if (at < 0) return side === 'after' ? '' : s;
   return side === 'after' ? s.slice(at + d.length) : s.slice(0, at);
 }
 

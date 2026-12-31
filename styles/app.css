@@ -547,13 +547,12 @@ details[open] > summary::before {
 .outline-row.is-current::after {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 0;
-  width: 3px;
-  height: var(--s-4);
-  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--r-1) 0 var(--r-2) 0;
   background: var(--celadon-mark);
-  transform: translateY(-50%);
 }
 
 .tree-item .name {

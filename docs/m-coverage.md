@@ -10,7 +10,7 @@ Status meanings:
 
 None of these has been compared against real Excel output yet. The checks that must be run in Excel are listed in `docs/observations.md`.
 
-545 entries: 511 full, 2 partial, 32 unsupported.
+547 entries: 513 full, 2 partial, 32 unsupported.
 
 | Function | Status |
 | --- | --- |
@@ -387,6 +387,8 @@ None of these has been compared against real Excel output yet. The checks that m
 | `Record.ToTable` | full |
 | `Record.TransformFields` | full |
 | `Record.Type` | full |
+| `RelativePosition.FromEnd` | full |
+| `RelativePosition.FromStart` | full |
 | `Replacer.ReplaceText` | full |
 | `Replacer.ReplaceValue` | full |
 | `RoundingMode.AwayFromZero` | full |

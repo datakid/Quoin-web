@@ -13,18 +13,24 @@ export const expressionError = (message, detail) => new MError('Expression.Error
 export const formatError = (message, detail) => new MError('DataFormat.Error', message, detail);
 export const sourceError = (message, detail) => new MError('DataSource.Error', message, detail);
 
+export const MARKS = { bits: 0 };
+
 export class Thunk {
   constructor(fn) {
     this.fn = fn;
     this.state = 0;
     this.value = undefined;
+    this.marks = 0;
   }
 
   get() {
+    if (this.state > 1) MARKS.bits |= this.marks;
     if (this.state === 2) return this.value;
     if (this.state === 3) throw this.value;
     if (this.state === 1) throw expressionError('A cyclic reference was encountered during evaluation.');
     this.state = 1;
+    const outer = MARKS.bits;
+    MARKS.bits = 0;
     try {
       this.value = this.fn();
       this.state = 2;
@@ -39,6 +45,9 @@ export class Thunk {
       this.value = e;
       this.fn = null;
       throw e;
+    } finally {
+      this.marks = MARKS.bits;
+      MARKS.bits |= outer;
     }
   }
 }

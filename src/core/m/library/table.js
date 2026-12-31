@@ -237,11 +237,11 @@ def('Table.AddColumn', ['table', 'newColumnName', 'columnGenerator', '?columnTyp
   }
   return mk([...t.columns, name], [...t.types, type || T.any], [...t.cols, col], t.rowCount);
 });
-def('Table.AddIndexColumn', ['table', 'newColumnName', '?initialValue', '?increment', '?columnType'], (t, name, init, inc) => {
+def('Table.AddIndexColumn', ['table', 'newColumnName', '?initialValue', '?increment', '?columnType'], (t, name, init, inc, type) => {
   asTable(t);
   const start = init === undefined || init === null ? 0 : init;
   const step = inc === undefined || inc === null ? 1 : inc;
-  return mk([...t.columns, name], [...t.types, T.number], [...t.cols, Array.from({ length: t.rowCount }, (_, i) => start + i * step)], t.rowCount);
+  return mk([...t.columns, name], [...t.types, type || T.number], [...t.cols, Array.from({ length: t.rowCount }, (_, i) => start + i * step)], t.rowCount);
 });
 def('Table.DuplicateColumn', ['table', 'columnName', 'newColumnName', '?columnType'], (t, c, n, type) => {
   const i = colIndex(asTable(t), c);
@@ -306,41 +306,78 @@ def('Table.RemoveRowsWithErrors', ['table', '?columns'], (t, c) => {
 def('Table.SelectRowsWithErrors', ['table', '?columns'], (t, c) => takeRows(asTable(t), errorRows(t, c)));
 
 function sortSpec(t, crit) {
-  const items = typeof crit === 'string' ? [crit] : asList(crit).toArray();
-  const specs = [];
-  const flat = items.length && !(items[0] instanceof MList) && typeof items[0] === 'string' && items.length === 2 && typeof items[1] === 'number' ? [items] : items;
-  for (const it of flat) {
-    if (typeof it === 'string') specs.push({ i: colIndex(t, it), desc: false });
-    else if (it instanceof MList) {
-      const [n, o, cmp] = it.toArray();
-      specs.push({ i: colIndex(t, n), desc: o === 1, cmp });
-    } else if (it instanceof MFunction) specs.push({ fn: it });
-  }
-  return specs;
+  const items = typeof crit === 'string' || crit instanceof MFunction ? [crit] : asList(crit).toArray();
+  const pair = items.length === 2 && typeof items[1] === 'number' && !(items[0] instanceof MList);
+  return (pair ? [items] : items).map((it) => {
+    const [key, order, cmp] = it instanceof MList ? it.toArray() : Array.isArray(it) ? it : [it];
+    const desc = order === 1;
+    return key instanceof MFunction ? { fn: key, desc } : { i: colIndex(t, key), desc, cmp };
+  });
 }
 
-def('Table.Sort', ['table', 'comparisonCriteria'], (t, crit) => {
-  asTable(t);
-  const specs = sortSpec(t, crit);
-  const order = Array.from({ length: t.rowCount }, (_, i) => i);
-  const cmp = (a, b) => {
+function rowComparer(t, specs) {
+  const one = (s, a, b) => {
+    if (!s.fn) return s.cmp instanceof MFunction ? Number(s.cmp.invoke([t.cols[s.i][a], t.cols[s.i][b]])) : compareValues(t.cols[s.i][a], t.cols[s.i][b]);
+    if (s.fn.params.length === 2) return Number(s.fn.invoke([t.rowRecord(a), t.rowRecord(b)]));
+    return compareValues(s.fn.invoke([t.rowRecord(a)]), s.fn.invoke([t.rowRecord(b)]));
+  };
+  return (a, b) => {
     for (const s of specs) {
-      let c;
-      if (s.fn) c = compareValues(s.fn.invoke([t.rowRecord(a)]), s.fn.invoke([t.rowRecord(b)]));
-      else c = s.cmp instanceof MFunction ? Number(s.cmp.invoke([t.cols[s.i][a], t.cols[s.i][b]])) : compareValues(t.cols[s.i][a], t.cols[s.i][b]);
+      const c = one(s, a, b);
       if (c) return s.desc ? -c : c;
     }
     return 0;
   };
-  return takeRows(t, stableSort(order, cmp));
+}
+
+function extremeRow(t, crit, dflt, sign) {
+  asTable(t);
+  if (!t.rowCount) return dflt === undefined ? null : dflt;
+  const cmp = rowComparer(t, sortSpec(t, crit).map((s) => ({ ...s, desc: false })));
+  let best = 0;
+  for (let r = 1; r < t.rowCount; r++) if (sign * cmp(r, best) > 0) best = r;
+  return t.rowRecord(best);
+}
+
+function keyOfComparer(cmp) {
+  if (cmp === undefined || cmp === null || cmp.name === 'Comparer.Ordinal') return valueKey;
+  if (cmp.name !== 'Comparer.OrdinalIgnoreCase') return null;
+  return (v) => {
+    const x = cell(v);
+    return valueKey(typeof x === 'string' ? x.toLowerCase() : x);
+  };
+}
+
+function distinctSpec(t, crit) {
+  const all = (cmp) => t.columns.map((_, i) => ({ i, cmp }));
+  if (crit === undefined || crit === null) return all(null);
+  if (crit instanceof MFunction) return all(crit);
+  const items = typeof crit === 'string' ? [crit] : asList(crit).toArray();
+  const pair = items.length === 2 && items[1] instanceof MFunction;
+  return (pair ? [items] : items.map((it) => (it instanceof MList ? it.toArray() : [it]))).map(([name, cmp]) => ({ i: colIndex(t, name), cmp }));
+}
+
+def('Table.Sort', ['table', 'comparisonCriteria'], (t, crit) => {
+  asTable(t);
+  const order = Array.from({ length: t.rowCount }, (_, i) => i);
+  return takeRows(t, stableSort(order, rowComparer(t, sortSpec(t, crit))));
 });
 def('Table.Distinct', ['table', '?equationCriteria'], (t, crit) => {
   asTable(t);
-  const idx = crit === undefined || crit === null ? t.columns.map((_, i) => i) : colIndexes(t, namesArg(typeof crit === 'string' ? crit : crit instanceof MList && crit.length && typeof crit.at(0) === 'string' ? crit : crit));
+  const specs = distinctSpec(t, crit);
+  const keyFns = specs.map((s) => keyOfComparer(s.cmp));
   const seen = new Set();
   const keep = [];
+  if (keyFns.includes(null)) {
+    const same = (a, b) => specs.every(({ i, cmp }) => (cmp ? Number(cmp.invoke([t.cols[i][a], t.cols[i][b]])) === 0 : valuesEqual(t.cols[i][a], t.cols[i][b])));
+    for (let r = 0; r < t.rowCount; r++) {
+      tick();
+      if (!keep.some((k) => same(k, r))) keep.push(r);
+    }
+    return takeRows(t, keep);
+  }
   for (let r = 0; r < t.rowCount; r++) {
-    const k = rowKey(t, idx, r);
+    const k = JSON.stringify(specs.map((s, n) => keyFns[n](t.cols[s.i][r])));
     if (!seen.has(k)) {
       seen.add(k);
       keep.push(r);
@@ -364,7 +401,7 @@ def('Table.LastN', ['table', 'countOrCondition'], (t, n) => {
   })();
   return takeRows(t, Array.from({ length: t.rowCount - start }, (_, i) => start + i));
 });
-def('Table.Skip', ['table', '?countOrCondition'], (t, n) => {
+function skipRows(t, n) {
   asTable(t);
   let start = 0;
   if (typeof n === 'number') start = n;
@@ -372,15 +409,14 @@ def('Table.Skip', ['table', '?countOrCondition'], (t, n) => {
   else while (start < t.rowCount && n.invoke([t.rowRecord(start)]) === true) start++;
   start = Math.min(start, t.rowCount);
   return takeRows(t, Array.from({ length: t.rowCount - start }, (_, i) => start + i));
-});
-def('Table.RemoveFirstN', ['table', '?countOrCondition'], (t, n) => {
-  asTable(t);
-  const start = Math.min(typeof n === 'number' ? n : 1, t.rowCount);
-  return takeRows(t, Array.from({ length: t.rowCount - start }, (_, i) => start + i));
-});
+}
+def('Table.Skip', ['table', '?countOrCondition'], skipRows);
+def('Table.RemoveFirstN', ['table', '?countOrCondition'], skipRows);
 def('Table.RemoveLastN', ['table', '?countOrCondition'], (t, n) => {
   asTable(t);
-  const keep = Math.max(0, t.rowCount - (typeof n === 'number' ? n : 1));
+  let keep = t.rowCount;
+  if (n instanceof MFunction) while (keep > 0 && n.invoke([t.rowRecord(keep - 1)]) === true) keep--;
+  else keep = Math.max(0, keep - (typeof n === 'number' ? n : 1));
   return takeRows(t, Array.from({ length: keep }, (_, i) => i));
 });
 def('Table.Range', ['table', 'offset', '?count'], (t, o, n) => {
@@ -389,32 +425,8 @@ def('Table.Range', ['table', 'offset', '?count'], (t, o, n) => {
   const end = n === undefined || n === null ? t.rowCount : Math.min(t.rowCount, o + n);
   return takeRows(t, Array.from({ length: end - o }, (_, i) => o + i));
 });
-def('Table.Max', ['table', 'comparisonCriteria', '?default'], (t, crit, d) => {
-  asTable(t);
-  if (!t.rowCount) return d === undefined ? null : d;
-  const specs = sortSpec(t, crit);
-  const sorted = stableSort(Array.from({ length: t.rowCount }, (_, i) => i), (a, b) => {
-    for (const s of specs) {
-      const c = compareValues(t.cols[s.i][b], t.cols[s.i][a]);
-      if (c) return c;
-    }
-    return 0;
-  });
-  return t.rowRecord(sorted[0]);
-});
-def('Table.Min', ['table', 'comparisonCriteria', '?default'], (t, crit, d) => {
-  asTable(t);
-  if (!t.rowCount) return d === undefined ? null : d;
-  const specs = sortSpec(t, crit);
-  const sorted = stableSort(Array.from({ length: t.rowCount }, (_, i) => i), (a, b) => {
-    for (const s of specs) {
-      const c = compareValues(t.cols[s.i][a], t.cols[s.i][b]);
-      if (c) return c;
-    }
-    return 0;
-  });
-  return t.rowRecord(sorted[0]);
-});
+def('Table.Max', ['table', 'comparisonCriteria', '?default'], (t, crit, d) => extremeRow(t, crit, d, 1));
+def('Table.Min', ['table', 'comparisonCriteria', '?default'], (t, crit, d) => extremeRow(t, crit, d, -1));
 def('Table.Contains', ['table', 'row', '?equationCriteria'], (t, row) => {
   asTable(t);
   asRecord(row);
@@ -439,16 +451,29 @@ def('Table.SingleRow', ['table'], (t) => {
   return t.rowRecord(0);
 });
 
-def('Table.Group', ['table', 'key', 'aggregatedColumns', '?groupKind', '?comparer'], (t, key, aggs, kind) => {
+def('Table.Group', ['table', 'key', 'aggregatedColumns', '?groupKind', '?comparer'], (t, key, aggs, kind, comparer) => {
   asTable(t);
   const keyNames = namesArg(key);
   const ki = colIndexes(t, keyNames);
+  const keyOf = keyOfComparer(comparer);
+  const keyAt = (r) => (typeof key === 'string' ? t.cols[ki[0]][r] : new MRecord(keyNames, ki.map((i) => t.cols[i][r])));
+  const same = (a, b) => {
+    if (comparer.name === 'Comparer') return ki.every((i) => Number(comparer.invoke([t.cols[i][a], t.cols[i][b]])) === 0);
+    return Number(comparer.invoke([keyAt(a), keyAt(b)])) === 0;
+  };
   const groups = [];
   const index = new Map();
   const local = kind === 0;
   for (let r = 0; r < t.rowCount; r++) {
     tick();
-    const k = rowKey(t, ki, r);
+    if (!keyOf) {
+      const last = groups[groups.length - 1];
+      const g = local ? (last && same(last.rows[0], r) ? last : null) : groups.find((x) => same(x.rows[0], r));
+      if (g) g.rows.push(r);
+      else groups.push({ k: null, rows: [r] });
+      continue;
+    }
+    const k = rowKey(t, ki, r, keyOf);
     if (local) {
       const last = groups[groups.length - 1];
       if (last && last.k === k) {
@@ -477,9 +502,9 @@ function keyIndex(t, keys) {
   return colIndexes(t, namesArg(keys));
 }
 
-function rowKey(t, idx, r) {
-  if (idx.length === 1) return valueKey(t.cols[idx[0]][r]);
-  return JSON.stringify(idx.map((i) => valueKey(t.cols[i][r])));
+function rowKey(t, idx, r, keyOf = valueKey) {
+  if (idx.length === 1) return keyOf(t.cols[idx[0]][r]);
+  return JSON.stringify(idx.map((i) => keyOf(t.cols[i][r])));
 }
 
 function joinIndex(t1, k1, t2, k2, jk) {
@@ -677,11 +702,8 @@ function combineTables(tables) {
 RT.tableCombine = combineTables;
 RT.tableSelectColumns = (t, names, optional) => {
   const idx = names.map((n) => t.columnIndex(n));
-  if (idx.some((i) => i < 0)) {
-    if (optional) return null;
-    throw expressionError(`The column '${names[idx.findIndex((i) => i < 0)]}' of the table wasn't found.`);
-  }
-  return mk(names, idx.map((i) => t.types[i]), idx.map((i) => t.cols[i]), t.rowCount);
+  if (!optional && idx.some((i) => i < 0)) throw expressionError(`The column '${names[idx.findIndex((i) => i < 0)]}' of the table wasn't found.`);
+  return mk(names, idx.map((i) => (i < 0 ? T.any : t.types[i])), idx.map((i) => (i < 0 ? new Array(t.rowCount).fill(null) : t.cols[i])), t.rowCount);
 };
 def('Table.Combine', ['tables', '?columns'], (ts) => combineTables(asList(ts).toArray().filter((x) => x !== null)));
 
@@ -749,7 +771,7 @@ function fill(t, cols, dir) {
   }
   return mk(t.columns, t.types, out, t.rowCount);
 }
-def('Table.SplitColumn', ['table', 'sourceColumn', 'splitter', '?columnNamesOrNumber', '?default', '?extraColumns'], (t, src, splitter, namesOrN) => {
+def('Table.SplitColumn', ['table', 'sourceColumn', 'splitter', '?columnNamesOrNumber', '?default', '?extraColumns'], (t, src, splitter, namesOrN, dflt) => {
   asTable(t);
   const ci = colIndex(t, src);
   const parts = t.cols[ci].map((v) => {
@@ -762,7 +784,7 @@ def('Table.SplitColumn', ['table', 'sourceColumn', 'splitter', '?columnNamesOrNu
     const n = typeof namesOrN === 'number' ? namesOrN : Math.max(1, ...parts.map((p) => p.length));
     names = Array.from({ length: n }, (_, i) => `${src}.${i + 1}`);
   }
-  const newCols = names.map((_, k) => parts.map((p) => (k < p.length ? p[k] : null)));
+  const newCols = names.map((_, k) => parts.map((p) => (k < p.length ? p[k] : dflt === undefined ? null : dflt)));
   const cols = [];
   const nm = [];
   const types = [];

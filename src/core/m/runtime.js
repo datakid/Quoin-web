@@ -1,4 +1,18 @@
-import { MError } from './values.js';
+import { MError, MARKS } from './values.js';
+
+const FLAGS = ['time-dependent', 'non-deterministic'];
+
+const flags = {
+  add(name) {
+    MARKS.bits |= 1 << FLAGS.indexOf(name);
+  },
+  clear() {
+    MARKS.bits = 0;
+  },
+  [Symbol.iterator]() {
+    return FLAGS.filter((_, i) => MARKS.bits & (1 << i))[Symbol.iterator]();
+  }
+};
 
 export class QuoinStop extends Error {
   constructor(code, detail) {
@@ -24,7 +38,7 @@ export const RT = {
   snapshot: null,
   bindings: new Map(),
   limits: null,
-  flags: new Set(),
+  flags,
   deadline: 0,
   counter: 0,
   depth: 0,

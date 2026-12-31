@@ -23,6 +23,8 @@ export const M_NAMES = [
   { name: 'Occurrence.First', kind: 'value', category: 'Occurrence', status: 'full' },
   { name: 'Occurrence.Last', kind: 'value', category: 'Occurrence', status: 'full' },
   { name: 'Occurrence.All', kind: 'value', category: 'Occurrence', status: 'full' },
+  { name: 'RelativePosition.FromStart', kind: 'value', category: 'RelativePosition', status: 'full' },
+  { name: 'RelativePosition.FromEnd', kind: 'value', category: 'RelativePosition', status: 'full' },
   { name: 'GroupKind.Local', kind: 'value', category: 'GroupKind', status: 'full' },
   { name: 'GroupKind.Global', kind: 'value', category: 'GroupKind', status: 'full' },
   { name: 'JoinAlgorithm.Dynamic', kind: 'value', category: 'JoinAlgorithm', status: 'full' },
@@ -546,7 +548,7 @@ export const M_NAMES = [
   { name: '#table', kind: 'function', category: 'Constructor', status: 'full', params: ['columns', 'rows'], optional: [] }
 ];
 
-export const M_CATEGORIES = ['RoundingMode', 'Order', 'JoinKind', 'MissingField', 'ExtraValues', 'QuoteStyle', 'Occurrence', 'GroupKind', 'JoinAlgorithm', 'TextEncoding', 'Day', 'ByteOrder', 'Precision', 'Culture', 'Int64', 'Int32', 'Int16', 'Int8', 'Byte', 'Single', 'Double', 'Decimal', 'Currency', 'Percentage', 'Any', 'None', 'Null', 'Text', 'Number', 'Logical', 'Date', 'DateTime', 'DateTimeZone', 'Time', 'Duration', 'Binary', 'List', 'Record', 'Table', 'Function', 'Type', 'Comparer', 'Replacer', 'Value', 'Diagnostics', 'Error', 'Expression', 'Combiner', 'Splitter', 'Sql', 'Odbc', 'OleDb', 'OData', 'SharePoint', 'Folder', 'Web', 'Pdf', 'Xml', 'AnalysisServices', 'Cube', 'Html', 'R', 'Python', 'Oracle', 'MySQL', 'PostgreSQL', 'Salesforce', 'AzureStorage', 'Character', 'Guid', 'Constructor', 'BinaryEncoding', 'Excel', 'File', 'Lines', 'Csv', 'Json'];
+export const M_CATEGORIES = ['RoundingMode', 'Order', 'JoinKind', 'MissingField', 'ExtraValues', 'QuoteStyle', 'Occurrence', 'RelativePosition', 'GroupKind', 'JoinAlgorithm', 'TextEncoding', 'Day', 'ByteOrder', 'Precision', 'Culture', 'Int64', 'Int32', 'Int16', 'Int8', 'Byte', 'Single', 'Double', 'Decimal', 'Currency', 'Percentage', 'Any', 'None', 'Null', 'Text', 'Number', 'Logical', 'Date', 'DateTime', 'DateTimeZone', 'Time', 'Duration', 'Binary', 'List', 'Record', 'Table', 'Function', 'Type', 'Comparer', 'Replacer', 'Value', 'Diagnostics', 'Error', 'Expression', 'Combiner', 'Splitter', 'Sql', 'Odbc', 'OleDb', 'OData', 'SharePoint', 'Folder', 'Web', 'Pdf', 'Xml', 'AnalysisServices', 'Cube', 'Html', 'R', 'Python', 'Oracle', 'MySQL', 'PostgreSQL', 'Salesforce', 'AzureStorage', 'Character', 'Guid', 'Constructor', 'BinaryEncoding', 'Excel', 'File', 'Lines', 'Csv', 'Json'];
 
 export function supportedNames() {
   return new Set(M_NAMES.filter((n) => n.status !== 'unsupported').map((n) => n.name));

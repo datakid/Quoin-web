@@ -400,10 +400,9 @@ export function compile(node, ctx) {
       return (env) => {
         const t = target(env);
         if (t instanceof MRecord) {
-          const present = names.filter((n) => t.has(n));
-          if (present.length !== names.length && !optional) throw expressionError(`The field '${names.find((n) => !t.has(n))}' of the record wasn't found.`);
-          if (present.length !== names.length) return null;
-          return new MRecord(names, names.map((n) => t.get(n)));
+          const missing = names.find((n) => !t.has(n));
+          if (missing !== undefined && !optional) throw expressionError(`The field '${missing}' of the record wasn't found.`);
+          return new MRecord(names, names.map((n) => (t.has(n) ? t.entries[t.indexOf(n)] : null)));
         }
         if (t instanceof MTable) return RT.tableSelectColumns(t, names, optional);
         throw expressionError(`We cannot apply field access to the type ${kindLabel(t)}.`, t);

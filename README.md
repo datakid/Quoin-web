@@ -37,18 +37,18 @@ Quoin opens an Excel `.xlsx` or `.xlsm` file in your browser and shows its Power
 
 **Run**
 - Run modes: the open query (Ctrl+Enter), everything (Ctrl+Alt+Enter), only what is out of date (Ctrl+Shift+Enter), or a selection and its downstream. A batch fills a queue that shows each query's status, rows and time, and can be cancelled; what is left is marked cancelled.
-- The navigator groups queries by section, name or layer, sorts by name, last run, duration or row count, filters by chips (edited, errors, stale, never run, function, macro-linked), and searches fuzzily. A query with an error-level problem shows the error bead before it ever runs, and a row shows how many of its steps are bypassed.
+- The selected row in the navigator, steps and outline carries a small square in its bottom right corner, like the fill handle of an Excel cell. The navigator groups queries by section, name or layer, sorts by name, last run, duration or row count, filters by chips (edited, errors, stale, never run, function, macro-linked), and searches fuzzily. A query with an error-level problem shows the error bead before it ever runs, and a row shows how many of its steps are bypassed.
 - The dependency graph shows a query's upstream and downstream with status beads, and can run, pin or open from a node.
 - The Problems tab lists parse errors, unresolved names, reference cycles, structure findings and last-run mismatches, with counts in the status bar; clicking one opens the query at that line.
-- Runs queries in a worker with a purpose-built M interpreter: lexer, parser, lazy evaluator and a library of 545 entries (511 full, 2 partial, 32 unsupported). The list is in [`docs/m-coverage.md`](docs/m-coverage.md).
+- Runs queries in a worker with a purpose-built M interpreter: lexer, parser, lazy evaluator and a library of 547 entries (513 full, 2 partial, 32 unsupported). The list is in [`docs/m-coverage.md`](docs/m-coverage.md).
 - Shows the result as a grid, with the steps listed above it. You can sort, drill into records, lists and tables, and copy column names. A header's sort and filter can be kept as a view (the query is unchanged and the chip says what the view does) or inserted as a step, and any view can be written out as steps with *Insert view steps*.
-- The steps panel above the editor lists each step with its kind and row delta, follows the caret, and peeks a step's stored result. F10 / Shift+F10 walk the stored step results without a new run. Steps can be renamed, duplicated, bypassed, deleted or moved (with a rewiring preview you confirm or cancel); moving a step rewires what it references. A step that the expression after `in` reads is not shown as bypassed, and renaming or deleting it rewrites that expression too. Structural edits mark the query and its downstream stale, and *Run stale* runs exactly those.. Sorting is limited to 200,000 rows.
+- The steps panel above the editor lists each step with its kind and row delta, follows the caret, and peeks a step's stored result. F10 / Shift+F10 walk the stored step results without a new run. Steps can be renamed, duplicated, bypassed, deleted or moved (with a rewiring preview you confirm or cancel); moving a step rewires what it references. A step that the expression after `in` reads is not shown as bypassed, and renaming or deleting it rewrites that expression too. Structural edits mark the query and its downstream stale, and *Run stale* runs exactly those. Sorting is limited to 200,000 rows.
 - Runs have a time limit and a row cap, and can be cancelled. The culture used for dates and numbers is a setting.
 - `Excel.CurrentWorkbook` reads the open workbook. `File.Contents` and `Web.Contents` stop the run and ask you to choose a local file.
 
 **Compare**
 - Checks each result against the table Excel last loaded for that query. It reports a row count mismatch, differing columns, or the number of differing cells, and highlights them.
-- Queries that depend on the clock or on random numbers are marked and are not compared.
+- Queries that depend on the clock or on random numbers, directly or through another query, are marked and are not compared.
 - *View differences* lists the first 200 differing cells with the Excel value and quoin's value. quoin's engine is not Excel's, so a difference is information, not a failure.
 
 **Export**
@@ -334,6 +334,8 @@ The file is opened as a ZIP in memory. Power Query lives in a `DataMashup` binar
 Queries run in a worker. An interpreter that cannot wait for a file stops with a signal, the page asks you for the file, and the run starts again with the file in place. Time values hold 100 ns ticks as `BigInt`.
 
 Limits against hostile files are in `src/core/limits.js`: archives with more than 20,000 entries, more than 1 GB inflated, an implausible compression ratio, or a file over 200 MB are refused, as is XML that declares a DOCTYPE or entities.
+
+Known gaps, written as small tasks, are in [`docs/logic-backlog.md`](docs/logic-backlog.md).
 
 The full specification is [`docs/QUOIN_SPEC.md`](docs/QUOIN_SPEC.md). Where the build differs from it, [`docs/decisions.md`](docs/decisions.md) says why.
 

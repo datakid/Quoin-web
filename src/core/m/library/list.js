@@ -28,9 +28,9 @@ export function valueKey(v) {
     case 'binary':
       return `x${Array.from(v.bytes).join(',')}`;
     case 'list':
-      return `[${v.toArray().map(valueKey).join('|')}]`;
+      return `l${JSON.stringify(v.toArray().map(valueKey))}`;
     case 'record':
-      return `{${v.names.map((n) => `${n}=${valueKey(v.get(n))}`).join('|')}}`;
+      return `r${JSON.stringify([...v.names].sort().map((n) => [n, valueKey(v.get(n))]))}`;
     default:
       return `o${Math.random()}`;
   }
@@ -135,8 +135,16 @@ function extreme(l, dflt, crit, includeNulls, sign) {
 }
 def('List.Max', ['list', '?default', '?comparisonCriteria', '?includeNulls'], (l, d, c, n) => extreme(l, d, c, n, 1));
 def('List.Min', ['list', '?default', '?comparisonCriteria', '?includeNulls'], (l, d, c, n) => extreme(l, d, c, n, -1));
-def('List.MaxN', ['list', 'countOrCondition', '?comparisonCriteria', '?includeNulls'], (l, n, c) => listOf(stableSort(nonNull(asList(l).toArray()), (a, b) => compareValues(b, a)).slice(0, n)));
-def('List.MinN', ['list', 'countOrCondition', '?comparisonCriteria', '?includeNulls'], (l, n) => listOf(stableSort(nonNull(asList(l).toArray()), (a, b) => compareValues(a, b)).slice(0, n)));
+function extremeN(l, n, crit, includeNulls, sign) {
+  const cmp = sortComparer(crit);
+  const items = asList(l).toArray();
+  const sorted = stableSort(includeNulls === true ? items : nonNull(items), (a, b) => sign * cmp(b, a));
+  if (typeof n === 'number') return listOf(sorted.slice(0, n));
+  const end = sorted.findIndex((x) => asFn(n).invoke([x]) !== true);
+  return listOf(end < 0 ? sorted : sorted.slice(0, end));
+}
+def('List.MaxN', ['list', 'countOrCondition', '?comparisonCriteria', '?includeNulls'], (l, n, c, nulls) => extremeN(l, n, c, nulls, 1));
+def('List.MinN', ['list', 'countOrCondition', '?comparisonCriteria', '?includeNulls'], (l, n, c, nulls) => extremeN(l, n, c, nulls, -1));
 def('List.Median', ['list', '?comparisonCriteria'], (l) => {
   const v = stableSort(nonNull(asList(l).toArray()), compareValues);
   if (!v.length) return null;
@@ -247,7 +255,7 @@ def('List.LastN', ['list', 'countOrCondition'], (l, n) => {
   while (i > 0 && n.invoke([arr[i - 1]]) === true) i--;
   return listOf(arr.slice(i));
 });
-def('List.Skip', ['list', '?countOrCondition'], (l, n) => {
+function skipItems(l, n) {
   asList(l);
   if (n === undefined || n === null) return listOf(l.items.slice(1));
   if (typeof n === 'number') return listOf(l.items.slice(n));
@@ -255,17 +263,25 @@ def('List.Skip', ['list', '?countOrCondition'], (l, n) => {
   let i = 0;
   while (i < arr.length && n.invoke([arr[i]]) === true) i++;
   return listOf(arr.slice(i));
+}
+def('List.Skip', ['list', '?countOrCondition'], skipItems);
+def('List.RemoveFirstN', ['list', '?countOrCondition'], skipItems);
+def('List.RemoveLastN', ['list', '?countOrCondition'], (l, n) => {
+  asList(l);
+  let end = l.length;
+  if (n instanceof MFunction) while (end > 0 && n.invoke([l.at(end - 1)]) === true) end--;
+  else end = Math.max(0, end - (typeof n === 'number' ? n : 1));
+  return listOf(l.items.slice(0, end));
 });
-def('List.RemoveFirstN', ['list', '?countOrCondition'], (l, n) => listOf(asList(l).items.slice(typeof n === 'number' ? n : 1)));
-def('List.RemoveLastN', ['list', '?countOrCondition'], (l, n) => listOf(asList(l).items.slice(0, Math.max(0, l.length - (typeof n === 'number' ? n : 1)))));
 def('List.Range', ['list', 'offset', '?count'], (l, o, n) => {
   asList(l);
   if (o < 0 || o > l.length) throw expressionError('There weren\'t enough elements in the enumeration to complete the operation.', o);
   if (n !== undefined && n !== null && o + n > l.length) throw expressionError('There weren\'t enough elements in the enumeration to complete the operation.', n);
   return listOf(l.items.slice(o, n === undefined || n === null ? undefined : o + n));
 });
+const sameBy = (criteria) => equalityFn(criteria) || valuesEqual;
 function contains(l, v, cmp) {
-  const same = cmp ? equalityFn(cmp) : valuesEqual;
+  const same = sameBy(cmp);
   return asList(l).toArray().some((x) => same(x, v));
 }
 def('List.Contains', ['list', 'value', '?equationCriteria'], (l, v, c) => contains(l, v, c));
@@ -283,11 +299,12 @@ def('List.PositionOf', ['list', 'value', '?occurrence', '?equationCriteria'], (l
   if (!hits.length) return -1;
   return mode === 1 ? hits[hits.length - 1] : hits[0];
 });
-def('List.PositionOfAny', ['list', 'values', '?occurrence', '?equationCriteria'], (l, vs, occ) => {
+def('List.PositionOfAny', ['list', 'values', '?occurrence', '?equationCriteria'], (l, vs, occ, c) => {
+  const same = sameBy(c);
   const set = asList(vs).toArray();
   const hits = [];
   asList(l).toArray().forEach((x, i) => {
-    if (set.some((s) => valuesEqual(s, x))) hits.push(i);
+    if (set.some((s) => same(s, x))) hits.push(i);
   });
   if (occ === 2) return listOf(hits);
   if (!hits.length) return -1;
@@ -305,29 +322,33 @@ def('List.RemoveItems', ['list1', 'list2'], (a, b) => {
   const rm = asList(b).toArray();
   return listOf(asList(a).toArray().filter((x) => !rm.some((y) => valuesEqual(x, y))));
 });
-def('List.RemoveMatchingItems', ['list1', 'list2', '?equationCriteria'], (a, b) => {
+def('List.RemoveMatchingItems', ['list1', 'list2', '?equationCriteria'], (a, b, c) => {
+  const same = sameBy(c);
   const rm = asList(b).toArray();
-  return listOf(asList(a).toArray().filter((x) => !rm.some((y) => valuesEqual(x, y))));
+  return listOf(asList(a).toArray().filter((x) => !rm.some((y) => same(x, y))));
 });
 def('List.ReplaceValue', ['list', 'oldValue', 'newValue', 'replacer'], (l, o, n, r) => listOf(asList(l).toArray().map((x) => r.invoke([x, o, n]))));
-def('List.ReplaceMatchingItems', ['list', 'replacements', '?equationCriteria'], (l, reps) => {
+def('List.ReplaceMatchingItems', ['list', 'replacements', '?equationCriteria'], (l, reps, c) => {
+  const same = sameBy(c);
   const pairs = asList(reps).toArray().map((p) => p.toArray());
   return listOf(asList(l).toArray().map((x) => {
-    const hit = pairs.find((p) => valuesEqual(p[0], x));
+    const hit = pairs.find((p) => same(p[0], x));
     return hit ? hit[1] : x;
   }));
 });
 def('List.Union', ['lists', '?equationCriteria'], (ls, c) => listOf(distinctBy(asList(ls).toArray().flatMap((l) => asList(l).toArray()), equalityFn(c))));
-def('List.Intersect', ['lists', '?equationCriteria'], (ls) => {
+def('List.Intersect', ['lists', '?equationCriteria'], (ls, c) => {
+  const same = sameBy(c);
   const arrs = asList(ls).toArray().map((l) => asList(l).toArray());
   if (!arrs.length) return listOf([]);
-  return listOf(distinctBy(arrs[0].filter((x) => arrs.every((a) => a.some((y) => valuesEqual(x, y)))), null));
+  return listOf(distinctBy(arrs[0].filter((x) => arrs.every((a) => a.some((y) => same(x, y)))), equalityFn(c)));
 });
-def('List.Difference', ['list1', 'list2', '?equationCriteria'], (a, b) => {
+def('List.Difference', ['list1', 'list2', '?equationCriteria'], (a, b, c) => {
+  const same = sameBy(c);
   const remove = asList(b).toArray();
   const out = [];
   for (const x of asList(a).toArray()) {
-    const i = remove.findIndex((y) => valuesEqual(x, y));
+    const i = remove.findIndex((y) => same(x, y));
     if (i >= 0) remove.splice(i, 1);
     else out.push(x);
   }

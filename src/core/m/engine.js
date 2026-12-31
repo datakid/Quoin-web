@@ -49,7 +49,7 @@ function setupRuntime(opts) {
   RT.localOffsetMin = opts.localOffsetMin === undefined ? -new Date(RT.now).getTimezoneOffset() : opts.localOffsetMin;
   RT.snapshot = opts.snapshot || null;
   RT.bindings = opts.bindings instanceof Map ? opts.bindings : new Map(Object.entries(opts.bindings || {}));
-  RT.flags = new Set();
+  RT.flags.clear();
   RT.deadline = Date.now() + limits.timeoutMs;
   RT.counter = 0;
   RT.depth = 0;
@@ -177,6 +177,15 @@ export function evaluateSteps(opts) {
   }
 }
 
+function compareResult(value, cache) {
+  const compare = cache && value instanceof MTable ? compareWithCache(value, cache) : null;
+  const flags = [...RT.flags];
+  if (!compare) return { compare, flags };
+  if (flags.includes('time-dependent')) return { compare: { disabled: 'time' }, flags };
+  if (flags.includes('non-deterministic')) return { compare: { disabled: 'random' }, flags };
+  return { compare, flags };
+}
+
 export async function* evaluateMany(opts, names) {
   const prep = prepare(opts);
   if (prep.failure) {
@@ -197,16 +206,13 @@ export async function* evaluateMany(opts, names) {
     }
     for (let round = 0; round < 50; round++) {
       RT.deadline = Date.now() + limits.timeoutMs;
-      RT.flags = new Set();
+      RT.flags.clear();
       RT.counter = 0;
       RT.depth = 0;
       const t0 = Date.now();
       try {
         const value = cell(force(memberMap.get(name)));
-        const flags = [...RT.flags];
-        let compare = null;
-        const cache = opts.compareTo instanceof Map ? opts.compareTo.get(name) : null;
-        if (cache && value instanceof MTable) compare = flags.includes('time-dependent') ? { disabled: 'time' } : flags.includes('non-deterministic') ? { disabled: 'random' } : compareWithCache(value, cache);
+        const { compare, flags } = compareResult(value, opts.compareTo instanceof Map ? opts.compareTo.get(name) : null);
         yield { name, status: 'ok', value, flags, compare, durationMs: Date.now() - t0, ...shapeOf(value) };
         break;
       } catch (e) {
@@ -237,12 +243,9 @@ function runPrepared(opts, started, prep) {
   try {
     const r = evaluate(opts, prep ?? prepare(opts));
     if (r.status !== 'ok') return r;
-    const flags = [...RT.flags];
-    let compare = null;
-    if (opts.compareTo && r.value instanceof MTable) {
-      compare = flags.includes('time-dependent') ? { disabled: 'time' } : flags.includes('non-deterministic') ? { disabled: 'random' } : compareWithCache(r.value, opts.compareTo);
-    }
-    return { status: 'ok', result: serializeResult(r.value, r.isFunction, opts), value: r.value, steps: r.steps, flags, compare, durationMs: Date.now() - started };
+    const result = serializeResult(r.value, r.isFunction, opts);
+    const { compare, flags } = compareResult(r.value, opts.compareTo);
+    return { status: 'ok', result, value: r.value, steps: r.steps, flags, compare, durationMs: Date.now() - started };
   } catch (e) {
     if (e instanceof NeedBinding) return { status: 'need-binding', kind: e.kind, key: e.key };
     if (e instanceof QuoinStop) return { status: 'stopped', code: e.code, detail: e.detail };

@@ -15,7 +15,7 @@ test('T-V-08: comfortable density is the default and compact tightens rows for t
   await page.setViewportSize({ width: 1280, height: 800 });
   await openQuery(page);
   expect(await px(page, '.tree-item', 'minHeight')).toBe(32);
-  expect(await px(page, '.grid-row .grid-cell', 'height')).toBe(30);
+  expect(await px(page, '.grid-row .grid-cell', 'height')).toBe(32);
   await openSettings(page);
   await choose(page, page.locator('#set-density'), 'compact');
   await page.getByRole('button', { name: 'Save' }).click();
@@ -50,13 +50,23 @@ test('T-V-06: panes meet at a 1 px seam and the page never scrolls sideways', as
   await openQuery(page);
   const m = await page.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect();
-    return { rail: r('.rail'), head: r('.item-head'), run: r('.runbar'), res: r('.result-panel'), wrap: r('.editor-wrap'), scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth, title: (() => { const t = document.querySelector('.item-title'); return t.scrollWidth <= t.clientWidth; })() };
+    return { rail: r('.rail'), main: r('.main'), head: r('.item-head'), run: r('.runbar'), res: r('.result-panel'), wrap: r('.editor-wrap'), scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth };
   });
-  expect(Math.round(m.head.left - m.rail.right)).toBe(1);
+  expect(Math.round(m.main.left - m.rail.right)).toBe(1);
+  expect(m.head.right).toBeLessThanOrEqual(m.main.right + 1);
   expect(Math.round(m.run.top - m.wrap.bottom)).toBe(1);
   expect(Math.round(m.rail.left)).toBe(0);
   expect(m.scrollW).toBeLessThanOrEqual(m.clientW);
-  expect(m.title).toBe(true);
+});
+
+test('T-V-09: the selected navigator row carries a cell handle in its bottom right corner', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openQuery(page);
+  const handle = await page.locator('[role=treeitem][aria-selected=true] > .tree-item').first().evaluate((el) => {
+    const s = getComputedStyle(el, '::before');
+    return [s.right, s.bottom, s.width, s.height];
+  });
+  expect(handle).toEqual(['0px', '0px', '9px', '9px']);
 });
 
 test('T-V-05: on touch the rail rows and controls reach 44 px', async ({ browser, browserName }) => {

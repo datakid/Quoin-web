@@ -13,6 +13,7 @@ const ENUMS = {
   'ExtraValues.List': 0, 'ExtraValues.Error': 1, 'ExtraValues.Ignore': 2,
   'QuoteStyle.None': 0, 'QuoteStyle.Csv': 1,
   'Occurrence.First': 0, 'Occurrence.Last': 1, 'Occurrence.All': 2,
+  'RelativePosition.FromStart': 0, 'RelativePosition.FromEnd': 1,
   'GroupKind.Local': 0, 'GroupKind.Global': 1,
   'JoinAlgorithm.Dynamic': 0, 'JoinAlgorithm.PairwiseHash': 1, 'JoinAlgorithm.SortMerge': 2, 'JoinAlgorithm.LeftHash': 3, 'JoinAlgorithm.RightHash': 4, 'JoinAlgorithm.LeftIndex': 5, 'JoinAlgorithm.RightIndex': 6,
   'TextEncoding.Utf8': 65001, 'TextEncoding.Windows': 1252, 'TextEncoding.Utf16': 1200, 'TextEncoding.Ascii': 20127,

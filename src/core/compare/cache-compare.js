@@ -51,7 +51,8 @@ export function compareWithCache(table, cached, limit = 1000) {
       let v;
       try {
         v = cell(force(table.cols[c][r]));
-      } catch {
+      } catch (e) {
+        if (!e.isM) throw e;
         v = Symbol('error');
       }
       const ok = typeof v === 'symbol' ? false : sameCell(v, cached.rows[r][c]);
