@@ -93,13 +93,14 @@ test('T-B-11: a result taller than any engine allows an element to be still reac
     return { height: el.clientHeight, painted };
   });
 
+  const rowHeight = await grid.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--h-grid-row')));
   await grid.evaluate((el) => { el.scrollTop = Math.round((el.scrollHeight - el.clientHeight) / 2); });
   await expect.poll(async () => (await viewport()).painted.length).toBeGreaterThan(8);
   const middle = await viewport();
   expect(Math.abs(middle.painted[0].index - rows / 2)).toBeLessThan(rows * 0.02);
   for (let i = 1; i < middle.painted.length; i++) {
     expect(middle.painted[i].index).toBe(middle.painted[i - 1].index + 1);
-    expect(middle.painted[i].top - middle.painted[i - 1].top).toBeCloseTo(30, 0);
+    expect(middle.painted[i].top - middle.painted[i - 1].top).toBeCloseTo(rowHeight, 0);
   }
 
   await grid.focus();

@@ -150,7 +150,10 @@ export class Editor {
     ta.addEventListener('click', () => this.updateBracket());
     ta.addEventListener('mousemove', (ev) => this.onHover(ev));
     ta.addEventListener('mouseleave', () => this.hideTooltip());
-    new ResizeObserver(() => this.paint()).observe(this.area);
+    new ResizeObserver(() => {
+      this.measure();
+      this.paint();
+    }).observe(this.area);
   }
 
   pushHistory() {

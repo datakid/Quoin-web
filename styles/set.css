@@ -315,7 +315,7 @@
   width: 200px;
   max-width: 40%;
   height: 6px;
-  border: 0;
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-pill);
   background: var(--track);
   overflow: hidden;

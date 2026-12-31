@@ -108,7 +108,8 @@
 }
 
 .code-area textarea:focus-visible {
-  outline: none;
+  outline: 2px solid var(--slate);
+  outline-offset: -2px;
 }
 
 .code-area .ln {
@@ -118,7 +119,7 @@
 .editor-wrap:focus-within .ln.is-caret::before {
   content: "";
   position: absolute;
-  inset: 0 -9999px;
+  inset: 0 -200vw;
   z-index: -1;
   background: color-mix(in srgb, var(--celadon-soft) 50%, transparent);
 }
