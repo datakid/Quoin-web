@@ -49,7 +49,18 @@ const cases = [
   ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=1], Occurrence.Last)', 2],
   ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=1], Occurrence.All)', [0, 2]],
   ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=9], Occurrence.All)', []],
-  ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=3,B=9], null, "A")', 1]
+  ['Table.PositionOf(#table({"A","B"}, {{1,2},{3,4},{1,5}}), [A=3,B=9], null, "A")', 1],
+  ['Table.ToRows(Table.FromList({"a"}, null, {"X","Y"}))', [['a', null]]],
+  ['List.Transform(Record.FieldValues(Table.FromList({"a"}, null, {"X","Y"}){0}), each _)', ['a', null]],
+  ['try Date.Year(#table({"A"}, {{1}})) otherwise "caught"', 'caught'],
+  ['try Value.Is(1, null) otherwise "caught"', 'caught'],
+  ['try Record.RenameFields([a=1], {1,2}) otherwise "caught"', 'caught'],
+  ['(try Number.ToText(1, #table({"A"}, {{1}})))[Error][Reason]', 'Expression.Error'],
+  ['try Text.Repeat("a", -1) otherwise "caught"', 'caught'],
+  ['try List.Split({1,2}, 0) otherwise "caught"', 'caught'],
+  ['try List.Split({1,2}, -1) otherwise "caught"', 'caught'],
+  ['try List.Alternate({1,2,3}, 0, 0) otherwise "caught"', 'caught'],
+  ['try Splitter.SplitTextByRepeatedLengths(0)("ab") otherwise "caught"', 'caught']
 ];
 
 for (const [expr, expected] of cases) test(`criteria: ${expr}`, () => assert.deepEqual(evalM(expr), expected));

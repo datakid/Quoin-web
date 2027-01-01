@@ -338,11 +338,14 @@ def('Splitter.SplitTextByLengths', ['lengths', '?startAtEnd'], (l) => {
     return out;
   });
 });
-def('Splitter.SplitTextByRepeatedLengths', ['length', '?startAtEnd'], (n) => splitter((t) => {
-  const out = [];
-  for (let i = 0; i < t.length; i += n) out.push(t.slice(i, i + n));
-  return out;
-}));
+def('Splitter.SplitTextByRepeatedLengths', ['length', '?startAtEnd'], (n) => {
+  if (!(n >= 1)) throw expressionError('Splitter.SplitTextByRepeatedLengths needs a length of 1 or more.');
+  return splitter((t) => {
+    const out = [];
+    for (let i = 0; i < t.length; i += n) out.push(t.slice(i, i + n));
+    return out;
+  });
+});
 def('Splitter.SplitTextByCharacterTransition', ['before', 'after'], (b, a) => {
   const test = (spec) => {
     if (typeof spec === 'string') return (ch) => spec.includes(ch);

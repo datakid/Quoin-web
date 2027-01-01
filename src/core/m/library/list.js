@@ -361,6 +361,7 @@ def('List.MatchesAny', ['list', 'condition'], (l, f) => asList(l).toArray().some
 def('List.AllTrue', ['list'], (l) => asList(l).toArray().every((x) => x === true));
 def('List.AnyTrue', ['list'], (l) => asList(l).toArray().some((x) => x === true));
 def('List.Split', ['list', 'pageSize'], (l, n) => {
+  if (!(n >= 1)) throw expressionError('List.Split needs a page size of 1 or more.');
   const arr = asList(l).items;
   const out = [];
   for (let i = 0; i < arr.length; i += n) out.push(listOf(arr.slice(i, i + n)));
@@ -382,6 +383,7 @@ def('List.Alternate', ['list', 'count', '?repeatInterval', '?offset'], (l, count
   const out = [];
   const skip = offset || 0;
   const rep = interval === undefined ? 1 : interval;
+  if (!(count >= 0 && rep >= 0 && count + rep >= 1)) throw expressionError('List.Alternate needs a count and interval that move forward.');
   let i = skip;
   out.push(...arr.slice(0, skip));
   while (i < arr.length) {

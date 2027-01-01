@@ -31,12 +31,19 @@ Helpers that already exist: `sameBy(criteria)` in `library/list.js` turns option
 - **Problem:** when a row splits into more parts than there are columns, the rest is lost even with `ExtraValues.Error`.
 - **Check in Excel first:** `Table.FromList({"a,b,c"}, null, {"X","Y"}, null, ExtraValues.Error)` and the same with `ExtraValues.List`.
 - **Do:** honour the three `ExtraValues` modes and the default value.
+- **Also:** with no splitter, `Table.FromList` does not split on commas. Confirm against Excel.
 
 ## 6. Text.BetweenDelimiters with no end delimiter
 
 - **Where:** `src/core/m/library/text.js`, `Text.BetweenDelimiters`.
 - **Problem:** `Text.BetweenDelimiters("a[b", "[", "]")` raises an error in Quoin. This was left as it was because Excel's result is not confirmed.
 - **Check in Excel first**, then match it.
+
+## 7. Wrong argument types give bad values
+
+- **Where:** library functions that do not check their arguments.
+- **Problem:** `Number.Abs("a")` returns `NaN` instead of an error. `DateTimeZone.RemoveZone(#table(...))` fails only when the value is shown.
+- **Do:** raise `Expression.Error` for wrong types, one library file per commit.
 
 ## Not in this list
 

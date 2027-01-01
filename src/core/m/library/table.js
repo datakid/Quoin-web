@@ -49,7 +49,7 @@ function takeRows(t, rows) {
 function rowsToTable(columns, types, rows) {
   const cols = columns.map(() => new Array(rows.length));
   rows.forEach((r, i) => columns.forEach((_, c) => {
-    cols[c][i] = r[c];
+    cols[c][i] = r[c] === undefined ? null : r[c];
   }));
   return mk(columns, types, cols, rows.length);
 }

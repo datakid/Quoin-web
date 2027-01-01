@@ -181,7 +181,12 @@ export class MFunction {
   invoke(args) {
     if (args.length < this.required) throw expressionError('There weren\'t enough arguments to invoke the function.');
     if (args.length > this.params.length) throw expressionError('There were too many arguments to invoke the function.');
-    return this.fn(args);
+    try {
+      return this.fn(args);
+    } catch (e) {
+      if (e instanceof TypeError || (e instanceof RangeError && !e.message.includes('call stack'))) throw expressionError(`${this.name || 'This function'} cannot be applied to these values.`);
+      throw e;
+    }
   }
 }
 
