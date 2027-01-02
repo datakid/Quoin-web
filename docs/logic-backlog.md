@@ -43,7 +43,7 @@ Helpers that already exist: `sameBy(criteria)` in `library/list.js` turns option
 
 - **Where:** library functions that do not check their arguments.
 - **Problem:** `DateTimeZone.RemoveZone(#table(...))` fails only when the value is shown.
-- **Do:** raise `Expression.Error` for wrong types, one library file per commit.
+- **Do:** raise `Expression.Error` for wrong types, one library file per commit. Number, Duration and zone-part functions are done.
 
 ## Not in this list
 

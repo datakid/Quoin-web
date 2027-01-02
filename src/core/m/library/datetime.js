@@ -4,6 +4,7 @@ import {
 } from '../values.js';
 import { RT } from '../runtime.js';
 import { def, asText } from './core.js';
+import { cannotConvert } from '../eval.js';
 import { toDate, toDateTime, toTime, toDateTimeZone, toDuration, cultureArg, offsetText } from '../convert.js';
 import { formatDateTime, formatDuration, dateParts } from '../format.js';
 
@@ -49,6 +50,10 @@ function addMonths(v, n) {
 }
 
 const guard = (fn) => (v, ...rest) => (v === null ? null : fn(v, ...rest));
+const guardKind = (type, kinds, fn) => guard((v, ...rest) => {
+  if (!kinds.includes(v?.k)) throw cannotConvert(v, type);
+  return fn(v, ...rest);
+});
 
 for (const prefix of ['Date', 'DateTime', 'DateTimeZone']) {
   def(`${prefix}.Year`, ['value'], guard((v) => ymdOf(v).year));
@@ -126,8 +131,8 @@ def('Date.AddDays', ['value', 'numberOfDays'], guard((v, n) => rebuild(v, daysOf
 def('DateTime.Date', ['value'], guard((v) => mkDate(daysOf(toDateTime(v)))));
 def('DateTime.Time', ['value'], guard((v) => mkTime(timeOf(toDateTime(v)))));
 def('DateTimeZone.RemoveZone', ['value'], guard((v) => mkDateTime(v.ticks)));
-def('DateTimeZone.ZoneHours', ['value'], guard((v) => Math.trunc(v.offsetMin / 60)));
-def('DateTimeZone.ZoneMinutes', ['value'], guard((v) => v.offsetMin % 60));
+def('DateTimeZone.ZoneHours', ['value'], guardKind('DateTimeZone', ['dtz'], (v) => Math.trunc(v.offsetMin / 60)));
+def('DateTimeZone.ZoneMinutes', ['value'], guardKind('DateTimeZone', ['dtz'], (v) => v.offsetMin % 60));
 def('DateTime.AddZone', ['dateTime', 'timezoneHours', '?timezoneMinutes'], (v, h, m) => (v === null ? null : mkDtz(v.ticks, h * 60 + Math.sign(h || 1) * (m || 0))));
 def('DateTimeZone.SwitchZone', ['value', 'timezoneHours', '?timezoneMinutes'], (v, h, m) => {
   if (v === null) return null;
@@ -191,7 +196,7 @@ def('Date.IsInPreviousYear', ['dateTime'], (v) => (v === null ? null : ymdOf(v).
 def('Time.Hour', ['time'], guard((v) => dateParts(v.k === 'time' ? v : mkTime(timeOf(v))).hour));
 def('Time.Minute', ['time'], guard((v) => dateParts(v.k === 'time' ? v : mkTime(timeOf(v))).minute));
 def('Time.Second', ['time'], guard((v) => dateParts(v.k === 'time' ? v : mkTime(timeOf(v))).second));
-def('Time.StartOfHour', ['time'], guard((v) => mkTime(Math.floor(v.ticks / 36000000000) * 36000000000)));
+def('Time.StartOfHour', ['time'], guardKind('Time', ['time', 'datetime', 'dtz'], (v) => mkTime(Math.floor(v.ticks / 36000000000) * 36000000000)));
 def('DateTime.Hour', ['dateTime'], guard((v) => dateParts(v).hour));
 def('DateTime.Minute', ['dateTime'], guard((v) => dateParts(v).minute));
 def('DateTime.Second', ['dateTime'], guard((v) => dateParts(v).second));
@@ -200,14 +205,14 @@ const TPS = 10000000n;
 const TPM = 600000000n;
 const TPH = 36000000000n;
 const bigDiv = (a, b) => Number(a / b);
-def('Duration.Days', ['duration'], guard((v) => Number(v.ticks / TICKS_PER_DAY)));
-def('Duration.Hours', ['duration'], guard((v) => Number((v.ticks % TICKS_PER_DAY) / TPH)));
-def('Duration.Minutes', ['duration'], guard((v) => Number((v.ticks % TPH) / TPM)));
-def('Duration.Seconds', ['duration'], guard((v) => Number(v.ticks % TPM) / 10000000));
-def('Duration.TotalDays', ['duration'], guard((v) => Number(v.ticks) / Number(TICKS_PER_DAY)));
-def('Duration.TotalHours', ['duration'], guard((v) => Number(v.ticks) / Number(TPH)));
-def('Duration.TotalMinutes', ['duration'], guard((v) => Number(v.ticks) / Number(TPM)));
-def('Duration.TotalSeconds', ['duration'], guard((v) => Number(v.ticks) / Number(TPS)));
+def('Duration.Days', ['duration'], guardKind('Duration', ['duration'], (v) => Number(v.ticks / TICKS_PER_DAY)));
+def('Duration.Hours', ['duration'], guardKind('Duration', ['duration'], (v) => Number((v.ticks % TICKS_PER_DAY) / TPH)));
+def('Duration.Minutes', ['duration'], guardKind('Duration', ['duration'], (v) => Number((v.ticks % TPH) / TPM)));
+def('Duration.Seconds', ['duration'], guardKind('Duration', ['duration'], (v) => Number(v.ticks % TPM) / 10000000));
+def('Duration.TotalDays', ['duration'], guardKind('Duration', ['duration'], (v) => Number(v.ticks) / Number(TICKS_PER_DAY)));
+def('Duration.TotalHours', ['duration'], guardKind('Duration', ['duration'], (v) => Number(v.ticks) / Number(TPH)));
+def('Duration.TotalMinutes', ['duration'], guardKind('Duration', ['duration'], (v) => Number(v.ticks) / Number(TPM)));
+def('Duration.TotalSeconds', ['duration'], guardKind('Duration', ['duration'], (v) => Number(v.ticks) / Number(TPS)));
 void bigDiv;
 
 function checkRange(ok, what, args) {

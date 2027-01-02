@@ -75,7 +75,15 @@ const cases = [
   ['try Number.RandomBetween("a", 2) otherwise "caught"', 'caught'],
   ['Number.Factorial(null)', null],
   ['Number.Abs(null)', null],
-  ['Number.RoundUp(1.21, 1)', 1.3]
+  ['Number.RoundUp(1.21, 1)', 1.3],
+  ['try DateTimeZone.ZoneHours("a") otherwise "caught"', 'caught'],
+  ['try DateTimeZone.ZoneMinutes(1) otherwise "caught"', 'caught'],
+  ['try Time.StartOfHour("a") otherwise "caught"', 'caught'],
+  ['try Duration.TotalDays("a") otherwise "caught"', 'caught'],
+  ['try Duration.Days(1) otherwise "caught"', 'caught'],
+  ['try Duration.TotalSeconds(#date(2020,1,1)) otherwise "caught"', 'caught'],
+  ['Duration.TotalHours(#duration(1,0,0,0))', 24],
+  ['Duration.Days(null)', null]
 ];
 
 for (const [expr, expected] of cases) test(`criteria: ${expr}`, () => assert.deepEqual(evalM(expr), expected));
