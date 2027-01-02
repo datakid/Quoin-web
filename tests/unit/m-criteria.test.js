@@ -60,7 +60,22 @@ const cases = [
   ['try List.Split({1,2}, 0) otherwise "caught"', 'caught'],
   ['try List.Split({1,2}, -1) otherwise "caught"', 'caught'],
   ['try List.Alternate({1,2,3}, 0, 0) otherwise "caught"', 'caught'],
-  ['try Splitter.SplitTextByRepeatedLengths(0)("ab") otherwise "caught"', 'caught']
+  ['try Splitter.SplitTextByRepeatedLengths(0)("ab") otherwise "caught"', 'caught'],
+  ['try Number.Abs("a") otherwise "caught"', 'caught'],
+  ['try Number.Sign("a") otherwise "caught"', 'caught'],
+  ['try Number.Sqrt("a") otherwise "caught"', 'caught'],
+  ['try Number.Power("a", 2) otherwise "caught"', 'caught'],
+  ['try Number.Mod(5, "a") otherwise "caught"', 'caught'],
+  ['try Number.IntegerDivide("a", 2) otherwise "caught"', 'caught'],
+  ['try Number.RoundUp("a") otherwise "caught"', 'caught'],
+  ['try Number.Factorial("a") otherwise "caught"', 'caught'],
+  ['try Number.Sin(true) otherwise "caught"', 'caught'],
+  ['try Number.IsEven("2") otherwise "caught"', 'caught'],
+  ['try Number.BitwiseAnd("a", 1) otherwise "caught"', 'caught'],
+  ['try Number.RandomBetween("a", 2) otherwise "caught"', 'caught'],
+  ['Number.Factorial(null)', null],
+  ['Number.Abs(null)', null],
+  ['Number.RoundUp(1.21, 1)', 1.3]
 ];
 
 for (const [expr, expected] of cases) test(`criteria: ${expr}`, () => assert.deepEqual(evalM(expr), expected));

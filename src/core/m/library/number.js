@@ -6,6 +6,7 @@ import { formatNumber } from '../format.js';
 import { T, prim } from '../values.js';
 
 const num = (v) => (v === null ? null : asNumber(v));
+const strict = (fn) => (...args) => fn(...args.map((a) => (a === undefined ? a : asNumber(a))));
 
 function roundDigits(x, digits, mode) {
   if (!Number.isFinite(x)) return x;
@@ -28,44 +29,41 @@ def('Number.FromText', ['text', '?culture'], (t, c) => {
 });
 def('Number.ToText', ['number', '?format', '?culture'], (n, f, c) => (n === null ? null : formatNumber(asNumber(n), f === undefined ? null : f, cultureArg(c))));
 def('Number.Round', ['number', '?digits', '?roundingMode'], (n, d, m) => (n === null ? null : roundDigits(asNumber(n), d, modeOf(m))));
-def('Number.RoundUp', ['number', '?digits'], (n, d) => (n === null ? null : roundDigits(n, d, 1)));
-def('Number.RoundDown', ['number', '?digits'], (n, d) => (n === null ? null : roundDigits(n, d, 0)));
-def('Number.RoundTowardZero', ['number', '?digits'], (n, d) => (n === null ? null : roundDigits(n, d, 2)));
-def('Number.RoundAwayFromZero', ['number', '?digits'], (n, d) => (n === null ? null : roundDigits(n, d, 5)));
-def('Number.Abs', ['number'], (n) => (n === null ? null : Math.abs(n)));
-def('Number.Sign', ['number'], (n) => (n === null ? null : Math.sign(n)));
-def('Number.Sqrt', ['number'], (n) => (n === null ? null : Math.sqrt(n)));
-def('Number.Power', ['number', 'power'], (n, p) => (n === null || p === null ? null : Math.pow(n, p)));
-def('Number.Exp', ['number'], (n) => (n === null ? null : Math.exp(n)));
-def('Number.Ln', ['number'], (n) => (n === null ? null : Math.log(n)));
-def('Number.Log10', ['number'], (n) => (n === null ? null : Math.log10(n)));
-def('Number.Log', ['number', '?base'], (n, b) => (n === null ? null : b === undefined ? Math.log(n) : Math.log(n) / Math.log(b)));
-def('Number.IsNaN', ['number'], (n) => (n === null ? null : Number.isNaN(n)));
-def('Number.IsEven', ['number'], (n) => (n === null ? null : n % 2 === 0));
-def('Number.IsOdd', ['number'], (n) => (n === null ? null : Math.abs(n % 2) === 1));
-def('Number.Mod', ['number', 'divisor'], (n, d) => {
-  if (n === null || d === null) return null;
-  const r = n % d;
-  return r;
-});
-def('Number.IntegerDivide', ['number', 'divisor'], (n, d) => (n === null || d === null ? null : Math.trunc(n / d)));
-def('Number.Factorial', ['number'], (n) => {
+def('Number.RoundUp', ['number', '?digits'], strict((n, d) => (n === null ? null : roundDigits(n, d, 1))));
+def('Number.RoundDown', ['number', '?digits'], strict((n, d) => (n === null ? null : roundDigits(n, d, 0))));
+def('Number.RoundTowardZero', ['number', '?digits'], strict((n, d) => (n === null ? null : roundDigits(n, d, 2))));
+def('Number.RoundAwayFromZero', ['number', '?digits'], strict((n, d) => (n === null ? null : roundDigits(n, d, 5))));
+def('Number.Abs', ['number'], strict((n) => (n === null ? null : Math.abs(n))));
+def('Number.Sign', ['number'], strict((n) => (n === null ? null : Math.sign(n))));
+def('Number.Sqrt', ['number'], strict((n) => (n === null ? null : Math.sqrt(n))));
+def('Number.Power', ['number', 'power'], strict((n, p) => (n === null || p === null ? null : Math.pow(n, p))));
+def('Number.Exp', ['number'], strict((n) => (n === null ? null : Math.exp(n))));
+def('Number.Ln', ['number'], strict((n) => (n === null ? null : Math.log(n))));
+def('Number.Log10', ['number'], strict((n) => (n === null ? null : Math.log10(n))));
+def('Number.Log', ['number', '?base'], strict((n, b) => (n === null ? null : b === undefined ? Math.log(n) : Math.log(n) / Math.log(b))));
+def('Number.IsNaN', ['number'], strict((n) => (n === null ? null : Number.isNaN(n))));
+def('Number.IsEven', ['number'], strict((n) => (n === null ? null : n % 2 === 0)));
+def('Number.IsOdd', ['number'], strict((n) => (n === null ? null : Math.abs(n % 2) === 1)));
+def('Number.Mod', ['number', 'divisor'], strict((n, d) => (n === null || d === null ? null : n % d)));
+def('Number.IntegerDivide', ['number', 'divisor'], strict((n, d) => (n === null || d === null ? null : Math.trunc(n / d))));
+def('Number.Factorial', ['number'], strict((n) => {
+  if (n === null) return null;
   let r = 1;
-  for (let i = 2; i <= n; i++) r *= i;
+  for (let i = 2; i <= n && r !== Infinity; i++) r *= i;
   return r;
-});
-def('Number.Sin', ['number'], (n) => (n === null ? null : Math.sin(n)));
-def('Number.Cos', ['number'], (n) => (n === null ? null : Math.cos(n)));
-def('Number.Tan', ['number'], (n) => (n === null ? null : Math.tan(n)));
+}));
+def('Number.Sin', ['number'], strict((n) => (n === null ? null : Math.sin(n))));
+def('Number.Cos', ['number'], strict((n) => (n === null ? null : Math.cos(n))));
+def('Number.Tan', ['number'], strict((n) => (n === null ? null : Math.tan(n))));
 def('Number.PI', [], () => Math.PI);
 def('Number.E', [], () => Math.E);
 def('Number.Random', [], () => random());
-def('Number.RandomBetween', ['bottom', 'top'], (a, b) => a + random() * (b - a));
-def('Number.BitwiseAnd', ['a', 'b'], (a, b) => (a & b));
-def('Number.BitwiseOr', ['a', 'b'], (a, b) => (a | b));
-def('Number.BitwiseXor', ['a', 'b'], (a, b) => (a ^ b));
-def('Number.BitwiseShiftLeft', ['a', 'b'], (a, b) => (a << b));
-def('Number.BitwiseShiftRight', ['a', 'b'], (a, b) => (a >> b));
+def('Number.RandomBetween', ['bottom', 'top'], strict((a, b) => a + random() * (b - a)));
+def('Number.BitwiseAnd', ['a', 'b'], strict((a, b) => (a & b)));
+def('Number.BitwiseOr', ['a', 'b'], strict((a, b) => (a | b)));
+def('Number.BitwiseXor', ['a', 'b'], strict((a, b) => (a ^ b)));
+def('Number.BitwiseShiftLeft', ['a', 'b'], strict((a, b) => (a << b)));
+def('Number.BitwiseShiftRight', ['a', 'b'], strict((a, b) => (a >> b)));
 
 const facetFrom = (name, type) => def(name, ['value', '?culture', '?roundingMode'], (v, c, m) => {
   if (v === null) return null;

@@ -42,7 +42,7 @@ Helpers that already exist: `sameBy(criteria)` in `library/list.js` turns option
 ## 7. Wrong argument types give bad values
 
 - **Where:** library functions that do not check their arguments.
-- **Problem:** `Number.Abs("a")` returns `NaN` instead of an error. `DateTimeZone.RemoveZone(#table(...))` fails only when the value is shown.
+- **Problem:** `DateTimeZone.RemoveZone(#table(...))` fails only when the value is shown.
 - **Do:** raise `Expression.Error` for wrong types, one library file per commit.
 
 ## Not in this list
